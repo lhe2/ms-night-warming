@@ -4,15 +4,17 @@
 ### SCALE VALUES ###
 p_scales <- list(
   # axes labels
-  xlab_minT = "minimum larval temperature (°C)",
-  xlab_trt = "temperature treatment (°C)", 
+  xlab_minT = "Minimum larval temperature (°C)",
+  xlab_trt = "Temperature treatment (°C)", 
   
   # labels
+  labs_pop = c("lab" = "Lab", "field" = "Field"),
+  labs_sex = c("f" = "Female", "m" = "Male"),
   labs_trt = c("260" = "26-26", "419" = "40-19", "426" = "40-26", "433" = "40-33"),
   labs_minT = c("260" = "26", "419" = "19", "426" = "26", "433" = "33"),
-  labs_trttype = c("ctrl" = "26°C (control)", "expt" = "40°C (nighttime\nwarming)"),
+  labs_trttype = c("ctrl" = "26°C (Control)", "expt" = "40°C (Nighttime\nwarming)"),
   labs_trtsex = c("f" = "female only", "m" = "male only", "both" = "male + female"),
-  labs_trtmate = c("both" = "both", "f" = "female", "m" = "male", "neither" = "neither\n(control)"),
+  labs_trtmate = c("both" = "Both", "f" = "Female", "m" = "Male", "neither" = "Neither\n(Control)"),
   
   # values
   cols_trt = c("260" = "#00A3B6", "419" = "#4B1D91", "426" = "#A71B4B", "433" = "#F9C25C"),
@@ -38,7 +40,8 @@ p_scales <- list(
                   `field` = "field (max: 40°C)"),
   facs_trttype = c(`ctrl` = "control (max: 26°C)",
                    `expt` = "nighttime warming (max: 40°C)"),
-  facs_sex = c(`f` = "female", `m` = "male"),
+  facs_sex = c(`f` = "Female", `m` = "Male"),
+  facs_pop = c(`lab` = "Lab", `field` = "Field"),
   
   # use with do.call(scale_*_*, args)
   lty_ispup = list(labels = c(`1` = "survived", `0` = "died"),

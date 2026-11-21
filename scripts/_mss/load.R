@@ -49,14 +49,16 @@ Plot_Dev <- function(df){
                          col = trt.type,
                          group = interaction(pop, trt.type)
            )) +
-    labs(lty = "population", shape = "population",
-         col = "maximum larval\ntemperature",
+    labs(lty = "Population", shape = "Population",
+         col = "Maximum larval\ntemperature",
          x = p_scales$xlab_minT
     ) +
     scale_color_manual(values = p_scales$cols_trttype,  
                        labels = p_scales$labs_trttype) +
-    scale_shape_manual(values = p_scales$shp_pop) +
-    scale_linetype_manual(values = p_scales$lty_pop) +
+    scale_shape_manual(values = p_scales$shp_pop,
+                       labels = p_scales$labs_pop) +
+    scale_linetype_manual(values = p_scales$lty_pop,
+                          labels = p_scales$labs_pop) +
     scale_x_discrete(labels = p_scales$labs_minT) +
     guides(color = guide_legend(override.aes = list(alpha = 1, size = 2),
                                 order = 1),
@@ -64,10 +66,11 @@ Plot_Dev <- function(df){
                                                     linetype = c("solid", "255F")),
                                 order = 2),
            lty = guide_legend(order = 2),
-           size = guide_legend(override.aes = list(alpha = 0.65),
+           size = guide_legend(override.aes = list(alpha = 0.65,
+                                                   linetype = 0),
                                order = 3)
            ) +
-    theme_bw()
+    theme_bw() 
 }
 
 # fitness plots (trted sex vs minT)
@@ -78,7 +81,7 @@ Plot_Fit <- function(df){
                shape = trt.mate,
                group = trt.mate,
                col = trt.mate)) +
-    labs(col = "heat-treated sex", lty = "heat-treated sex", shape = "heat-treated sex",
+    labs(col = "Heat-treated sex", lty = "Heat-treated sex", shape = "Heat-treated sex",
          x = p_scales$xlab_minT) +
     scale_shape_manual(values = p_scales$shp_trtsex, labels = p_scales$labs_trtmate) +
     scale_color_manual(values = p_scales$cols_trtsex, labels = p_scales$labs_trtmate) +

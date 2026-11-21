@@ -79,8 +79,10 @@ p <- list_modify(
     ungroup(year) %>%
     CalcSurvProps() %>% #ResToCsv("dev/ss/surv")
     .plotfn() +
+    # geom_text(aes(label = n, fontface = "italic"), hjust = -0.5
+    #           ) +
     labs(#y = "% survived to pupation",
-      title = "hatch to pupation"
+      title = "Hatch to pupation"
     )
 )
 
@@ -95,7 +97,7 @@ ps <- list_modify(
     dfs_viz$wide %>%
     CalcSurvProps_def() %>% #ResToCsv("dev/ss/surv-supp")
     .plotfn() +
-    labs(y = "% survival to pupation") +
+    labs(y = "Percent survival to pupation") +
     facet_wrap(~year)
 )
 
@@ -205,14 +207,13 @@ summary(mods$m2)
   x %>%
     Plot_Dev() +
     aes(y = prop.ec) +
-    geom_line(show.legend = TRUE) +
     geom_point(size = 2,
                #aes(size = n.pup), alpha = 0.6
                ) +
+    geom_line(show.legend = TRUE) +
     geom_errorbar(aes(ymax = prop.ec + se.ec,
                       ymin = prop.ec - se.ec),
                   width = 0.25, lty = "solid", show.legend = FALSE) #+
-    #scale_size_area(max_size = 6.5) +
     #ylim(c(0, 1))
 }
 ```
@@ -231,7 +232,7 @@ p <- list_modify(
     CalcSurvProps() %>% 
     .plotfn() +
     labs(#y = "% pupa eclosed",
-         title = "pupa to eclosion",
+         title = "Pupa to eclosion",
          #size = "N"
          )
 )
@@ -246,14 +247,15 @@ ps <- list_modify(
   ps,
   surv_ec = 
     dfs_viz$wide %>%
-    CalcSurvProps_def() %>%
+    CalcSurvProps_def() %>% 
     .plotfn() +
-    #geom_point(aes(size = n.pup), alpha = 0.6) + # better?
+    #geom_point(aes(size = n.pup), alpha = 0.7) + # better?
     #geom_point(aes(size = sqrt(n))) +
-    labs(y = "% survival to eclosion",
+    labs(y = "Percent survival to eclosion",
          #size = "N"
          ) +
-    #scale_size_area(max_size = 6.5) +
+    # scale_size_area(max_size = 6,
+    #                 breaks = c(10, 30, 50)) +
     facet_wrap(~year) 
   # TODO adjust y-lim if including pt size
 )
@@ -394,7 +396,7 @@ dfs_viz$wide %>%
 ```
 
 
-## collated figs
+## collated figs (S1)
 
 ```{r}
 # main
@@ -409,12 +411,13 @@ p$surv_pup + theme(legend.position = "none",
   plot_layout(axes = "collect", 
               guides = "collect",
               ) &
-  labs(y = "% survival",
+  labs(y = "Percent survival",
        x = p_scales$xlab_minT
        ) &
   
   theme(plot.title = element_text(hjust = 0.5),
         #axis.title.x = element_text(hjust = 0.5)
+        plot.tag = element_text(face = "bold")
         ) &
   ylim(c(0, 1))
 
@@ -425,10 +428,10 @@ p$surv_pup + theme(legend.position = "none",
     theme(legend.position = "top",
           legend.margin = margin(),
           axis.title.x = element_blank()) +
-    labs(y = "% survival\nto pupation",)
+    labs(y = "Percent survival\nto pupation",)
   ) / 
   (ps$surv_ec + 
-     labs(y = "% survival\nto eclosion") +
+     labs(y = "Percent survival\nto eclosion") +
      guides(col = "none", shape = "none", lty = "none") +
      theme(legend.position = "none",
            strip.background.x = element_blank(),
@@ -436,7 +439,9 @@ p$surv_pup + theme(legend.position = "none",
    ) +
   plot_annotation(tag_levels = "A") +
   plot_layout(axes = "collect", #guides = "collect"
-              )
+              ) &
+  theme(plot.tag = element_text(face = "bold")) &
+  ylim(c(0, 1))
 
 #ResToFig("supp/dev-surv")
 ```
@@ -454,7 +459,7 @@ p$surv_pup + theme(legend.position = "none",
                       ymin = avg.mass - se.mass),
                   width = 0.5, lty = "solid", show.legend = FALSE,
                   ) +
-    labs(y = "mass (g)")
+    labs(y = "Mass (g)")
 }
 ```
 
@@ -479,7 +484,7 @@ p <- list_modify(
     ungroup(year) %>%
     CalcDevSS() %>%
     .plotfn() +
-    labs(title = "pupa"),
+    labs(title = "Pupa"),
   
   mass_pupsex = # sexes parsed
     df %>%
@@ -489,7 +494,7 @@ p <- list_modify(
     CalcDevSS() %>% #ResToCsv("dev/ss/mass-pup-sex")
     .plotfn() +
     facet_wrap(~ sex, labeller = as_labeller(p_scales$facs_sex)) +
-    labs(title = "pupa") 
+    labs(title = "Pupa") 
 )
 
 p$mass_pup
@@ -510,7 +515,7 @@ ps <- list_modify(
     CalcDevSS() %>% #View()
     .plotfn() +
     facet_wrap(~ year) +
-    ylab("pupal mass (g)"),
+    ylab("Pupal mass (g)"),
   
   # sexes parsed (use this one)
   mass_pupsex =
@@ -524,7 +529,7 @@ ps <- list_modify(
     facet_grid(sex ~ year, labeller = labeller(sex = c(p_scales$facs_sex)),
                #scales = "free"
                ) +
-    ylab("pupal mass (g)"),
+    ylab("Pupal mass (g)"),
   
   # sexes parsed (alt) 
   # TODO move to EDA?
@@ -560,7 +565,7 @@ ps <- list_modify(
                                   "field.f" = "field female", "field.m" = "field male"),
                        breaks = c("lab.f", "lab.m", "field.f", "field.m")
                        ) +
-    ylab("pupal mass (g)") +
+    ylab("Pupal mass (g)") +
     theme_bw()
 )
 
@@ -669,7 +674,7 @@ p <- list_modify(
     ungroup(year) %>%
     CalcDevSS() %>%
     .plotfn() +
-    labs(title = "adult"),
+    labs(title = "Adult"),
   
   mass_ecsex = # sexes parsed
     df %>%
@@ -679,7 +684,7 @@ p <- list_modify(
     CalcDevSS() %>% #ResToCsv("dev/ss/mass-ec-sex")
     .plotfn() +
     facet_wrap(~ sex, labeller = as_labeller(p_scales$facs_sex)) +
-    labs(title = "adult")
+    labs(title = "Adult")
 )
 
 p$mass_ec
@@ -702,7 +707,7 @@ ps <- list_modify(
     .plotfn() +
     #geom_point(aes(size = n)) +
     facet_wrap(~ year) +
-    ylab("adult mass (g)"),
+    ylab("Adult mass (g)"),
   
   # sexes parsed 
   mass_ecsex =
@@ -718,7 +723,7 @@ ps <- list_modify(
     facet_grid(sex ~ year, labeller = labeller(sex = c(p_scales$facs_sex)),
                #scales = "free"
                ) +
-    ylab("adult mass (g)")
+    ylab("Adult mass (g)")
 )
 
 ps$mass_ec
@@ -806,7 +811,7 @@ anova(mods$m3) #%>% ResToCsv("dev/anova/mass-ec")
 summary(mods$m3)
 ```
 
-## collated figs
+## collated figs (S2)
 
 ```{r}
 
@@ -817,7 +822,8 @@ p$mass_pupsex + theme(legend.position = "none") +
   plot_layout(axes = "collect", #guides = "collect"
               widths = c(0.9, 1)) &
   labs(x = p_scales$xlab_minT) &
-  theme(plot.title = element_text(hjust = 0.5))
+  theme(plot.title = element_text(hjust = 0.5),
+        plot.tag = element_text(face = "bold"))
 
 #ResToFig("dev-mass")
 
@@ -834,7 +840,8 @@ p$mass_pupsex + theme(legend.position = "none") +
      guides(col = "none", lty = "none", shape = "none"))  +
    plot_annotation(tag_levels = "A") +
   plot_layout(axes = "collect", #guides = "collect"
-              )
+              ) &
+  theme(plot.tag = element_text(face = "bold"))
 
 #ResToFig("supp/dev-mass")
 ```
@@ -851,7 +858,7 @@ p$mass_pupsex + theme(legend.position = "none") +
     geom_errorbar(aes(ymax = avg.tt + se.tt,
                       ymin = avg.tt - se.tt),
                   width = 0.25, lty = "solid", show.legend = FALSE) +
-    labs(y = "duration (days)")
+    labs(y = "Duration (days)")
 }
 ```
 
@@ -863,13 +870,13 @@ p$mass_pupsex + theme(legend.position = "none") +
 p <- list_modify(
   p,
   time_pup =
-    dfs_viz$long %>%
+    dfs_viz$long %>% 
     PrepAdultSS() %>%
     ungroup(year) %>%
     CalcDevSS() %>% #ResToCsv("dev/ss/timeto")
     filter(instar == "pupa") %>%
     .plotfn() +
-    labs(title = "hatch to pupation",
+    labs(title = "Hatch to pupation",
          )
 )
 
@@ -886,7 +893,7 @@ ps <- list_modify(
     filter(instar == "pupa") %>%
     .plotfn() +
     facet_wrap(~ year) +
-    labs(y = "larval duration (days)")
+    labs(y = "Larval duration (days)")
 )
 
 ps$time_pup
@@ -961,6 +968,7 @@ p <- list_modify(
     dfs_viz$long %>%
     filter(instar == "eclose",
            #tt < 45
+           #tt <= 50
            ) %>%
     PrepAdultSS() %>%
     ungroup(year) %>%
@@ -969,7 +977,7 @@ p <- list_modify(
     #        se.tt = se.tt - 15) %>%
     .plotfn() +
     #geom_point(aes(size = n)) +
-    labs(title = "pupation to eclosion",
+    labs(title = "Pupation to eclosion",
          )
 )
 
@@ -990,7 +998,7 @@ ps <- list_modify(
     .plotfn() +
     #geom_point(aes(size = n), alpha = 0.6) +
     facet_wrap(~ year) +
-    labs(y = "pupal duration (days)")
+    labs(y = "Pupal duration (days)")
 )
 
 ps$time_ec
@@ -1051,14 +1059,15 @@ anova(mods$m1) #%>% ResToCsv("dev/anova/timeto-ec") # keep the 3way
 ```
 
 
-## collated figs
+## collated figs (S3)
 
 ```{r}
 # main
 p$time_pup+ p$time_ec +
   plot_annotation(tag_levels = "A") +
   plot_layout(axes = "collect", guides = "collect") &
-  theme(plot.title = element_text(hjust = 0.5)) &
+  theme(plot.title = element_text(hjust = 0.5),
+        plot.tag = element_text(face = "bold")) &
   ylim(c(20, 33))
 
 #ResToFig("dev-time")
@@ -1075,7 +1084,8 @@ p$time_pup+ p$time_ec +
      guides(col = "none", lty = "none", shape = "none"))  +
   plot_annotation(tag_levels = "A") +
   plot_layout(axes = "collect", #guides = "collect"
-              ) 
+              ) &
+  theme(plot.tag = element_text(face = "bold"))
 
 #ResToFig("supp/dev-time")
 ```
@@ -1111,7 +1121,7 @@ dfs_viz$long %>%
   #facet_grid(sex~year, labeller = labeller(sex = c(p_scales$facs_sex))) +
   facet_wrap(~ year) +
   ylim(c(2, 15)) +
-  labs(y = "lifespan (days)",
+  labs(y = "Lifespan (days)",
        size = "N") +
   scale_size_area(max_size = 6.5) 
   
@@ -1333,8 +1343,8 @@ gg <- dfs_viz$eggs_n %>%
              alpha = 0.5) +
   #scale_size(range = c(1.5, 5.5)) +
   scale_size_area(max_size = 6) +
-  labs(y = "total eggs collected per female",
-       size = "total females",
+  labs(y = "Total eggs collected per female",
+       size = "Total females",
        ) +
   facet_wrap(~year) +
   theme_bw() +
@@ -1350,7 +1360,7 @@ gg +
   #geom_point(aes(group = trt.mate)) +
   scale_color_manual(values = p_scales$cols_trtsex, labels = p_scales$labs_trtmate) +
   scale_x_discrete(labels = p_scales$labs_trt) +
-  labs(col = "heat-treated parent",
+  labs(col = "Heat-treated parent",
        x = p_scales$xlab_minT)
 #ResToFig("fit-coll-bytrt")
 
@@ -1361,7 +1371,7 @@ gg +
   scale_color_manual(values = p_scales$cols_minT, labels = p_scales$labs_minT) +
   scale_x_discrete(labels = p_scales$labs_trtmate) +
   labs(col = p_scales$xlab_minT,
-       x = "heat-treated parent")
+       x = "Heat-treated parent")
 #ResToFig("fit-coll-bysex")
 ```
 
@@ -1510,7 +1520,7 @@ gg <- dfs_viz$eggs_n %>% #mutate(log = log(n.coll)) %>% View()
              alpha = 0.5) +
   scale_radius(range = c(1, 6)) +
   #scale_size_area(max_size = 6) +
-  labs(y = "percent eggs hatched",
+  labs(y = "Percent eggs hatched",
        size = "ln[total eggs collected]",
        ) +
   facet_wrap(~year) +
@@ -1527,7 +1537,7 @@ gg +
   #geom_point(aes(group = trt.mate)) +
   scale_color_manual(values = p_scales$cols_trtsex, labels = p_scales$labs_trtmate) +
   scale_x_discrete(labels = p_scales$labs_trt) +
-  labs(col = "heat-treated parent",
+  labs(col = "Heat-treated parent",
        x = p_scales$xlab_minT)
 #ResToFig("fit-hatch-bytrt")
 
@@ -1538,7 +1548,7 @@ gg +
   scale_color_manual(values = p_scales$cols_minT, labels = p_scales$labs_minT) +
   scale_x_discrete(labels = p_scales$labs_trtmate) +
   labs(col = p_scales$xlab_minT,
-       x = "heat-treated parent")
+       x = "Heat-treated parent")
 #ResToFig("fit-hatch-bysex")
 ```
 
@@ -1708,20 +1718,21 @@ ps <- list_modify(
     ggplot(aes(y = prop, x = trt,
                fill = response)) +
     geom_col(position = "stack") +
-    facet_grid(~pop) +
+    facet_grid(~pop, labeller = labeller(pop = p_scales$facs_pop)
+    ) +
     geom_text(data = . %>% distinct(N, .by = trt, .keep_all = TRUE), 
               mapping = aes(label = N, y = 1.05)) +
     scale_fill_manual(values = c("i5" = "#BDD7E7", "i6" = "#6BAED6", "i7" = "#2171B5"),
                       labels = c("i5" = "5", "i6" = "6", "i7" = "7")) +
     scale_x_discrete(labels = p_scales$labs_trt) +
     theme_bw() +
-    labs(y = "proportion", 
+    labs(y = "Proportion", 
          x = p_scales$xlab_trt,
-         fill = "larval instars")
+         fill = "Larval instars")
 )
 
 ps$sup_prop_Tmin
-ps$sup_prop_pop
+ps$sup_prop_pop # use this
 
 #ResToFig("supp/prop_sup")
 ```
@@ -1860,19 +1871,20 @@ ps <- list_modify(
              x = trt,
              fill = instar)) +
   geom_col(position = "stack") +
-  facet_grid(~pop) +
+  facet_grid(~pop, labeller = labeller(pop = p_scales$facs_pop)
+  ) +
   geom_text(data = . %>% distinct(N, .by = trt, .keep_all = TRUE), 
             mapping = aes(label = N, y = 1.05)) +
   #scale_fill_brewer(palette = "Blues", direction = -1) +
   scale_fill_manual(values = c("3rd" = "#BDD7E7", "4th" = "#6BAED6", "5th" = "#2171B5"),
-                    labels = c("5th" = "≥ 5th", "4th" = "4th", "3rd" = "≤ 3rd")
+                    labels = c("5th" = "5+", "4th" = "4", "3rd" = "1-3")
                     ) +
  scale_x_discrete(#labels = c("26.ctrl" = "Control (26°C)", 
                   #         "19.expt" = "NTW (19°C)", "26.expt" = "NTW (26°C)", "33.expt" = "NTW (33°C)")
                   labels = p_scales$labs_trt) +
   theme_bw() +
-  labs(y = "proportion", 
-       fill = "instar died", 
+  labs(y = "Proportion", 
+       fill = "Instar died", 
        #caption = "N = total deaths",
        x = p_scales$xlab_trt)
 )
@@ -1914,7 +1926,7 @@ ps <- list_modify(
   #facet_wrap(~instar) +
   #scale_color_hue(direction = -1) +
   theme_bw() +
-  labs(y = "growth rate (ln(g)/day)")
+    labs(y = expression(paste("Growth rate (ln(g) ", day^-1, ")")))
 )
 
 ps$dev_GRwander
@@ -1928,7 +1940,8 @@ ps$dev_GRwander / ps$dev_mortality +
   plot_layout() &
   theme(#legend.position = "bottom", 
         legend.box = "vertical", 
-        legend.margin = margin()
+        legend.margin = margin(),
+        plot.tag = element_text(face = "bold")
         )
 
 #ResToFig("supp/dev_outcomes.png")
