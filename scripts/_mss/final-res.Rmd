@@ -1287,13 +1287,32 @@ dfs_viz$long %>%
 ```{r}
 dfs_viz$wide %>%
   group_by(year, pop, trt) %>%
-  summarise(n = sum(!is.na(is.pup)),
+  summarise(n = sum(!is.na(is.pup)), # no culled
             wand = sum(!is.na(jdate.wander), na.rm = TRUE),
-            pup = sum(is.pup == 1, na.rm = TRUE),
-            ec = sum(is.ec == 1, na.rm = TRUE),
-            #LPI = sum(is.pup == 2, na.rm = TRUE)
-            ) #%>% ResToCsv("dev/n/surv")
-```
+            
+            pup = sum(is.pup >= 1, na.rm = TRUE), # all pup attempts
+            pup_m = sum(is.pup == 1 & sex == "m", na.rm = TRUE),
+            pup_f = sum(is.pup == 1 & sex == "f", na.rm = TRUE),
+            pup_LPI = sum(is.pup == 2, na.rm = TRUE),
+            pup_nosex = sum(is.pup == 1 & is.na(sex), na.rm = TRUE),
+            
+            ec = sum(is.ec == 1, na.rm = TRUE), # these include accurate diapausers
+            ec_m = sum(is.ec == 1 & sex == "m" & !is.na(jdate.eclose), na.rm = TRUE),
+            ec_f = sum(is.ec == 1 & sex == "f" & !is.na(jdate.eclose), na.rm = TRUE),
+            ec_dia = sum(is.ec == 1 & is.na(jdate.eclose), na.rm = TRUE), #inaccurate diapausers (i.e. no mass/date)
+            
+            ad = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0, na.rm = TRUE),
+            ad_m = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0 & sex == "m", na.rm = TRUE),
+            ad_f = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0 & sex == "f", na.rm = TRUE),
+            ) #%>% #ResToCsv("dev/n/surv")
+  #ResToCsv("sample-sizes")
+
+# checks for LPIs/diapausers
+# dfs_viz$wide %>% filter(#is.na(jdate.pupa) | is.na(jdate.LPI) |
+#                           is.ec == 1 & is.na(jdate.eclose)) %>% View()
+# dfs_viz$wide %>% filter(year == 2024 & is.pup >=1 & pop == "field" & trt %in% c("260", "419")) %>% View() 
+#dfs_viz$wide %>% filter(is.ec == 1 & (is.na(jdate.eclose)|is.na(mass.eclose))) %>% View()
+``` 
 
 ## (ST2) mating replicates
 
