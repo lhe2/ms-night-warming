@@ -82,7 +82,7 @@ p <- list_modify(
     # geom_text(aes(label = n, fontface = "italic"), hjust = -0.5
     #           ) +
     labs(#y = "% survived to pupation",
-      title = "Hatch to pupation"
+      title = "Hatching to pupation"
     )
 )
 
@@ -232,7 +232,7 @@ p <- list_modify(
     CalcSurvProps() %>% 
     .plotfn() +
     labs(#y = "% pupa eclosed",
-         title = "Pupa to eclosion",
+         title = "Pupation to eclosion",
          #size = "N"
          )
 )
@@ -876,7 +876,7 @@ p <- list_modify(
     CalcDevSS() %>% #ResToCsv("dev/ss/timeto")
     filter(instar == "pupa") %>%
     .plotfn() +
-    labs(title = "Hatch to pupation",
+    labs(title = "Hatching to pupation",
          )
 )
 
