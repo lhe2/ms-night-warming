@@ -97,7 +97,7 @@ ps <- list_modify(
     dfs_viz$wide %>%
     CalcSurvProps_def() %>% #ResToCsv("dev/ss/surv-supp")
     .plotfn() +
-    labs(y = "Percent survival to pupation") +
+    labs(y = "Proportion survival to pupation") +
     facet_wrap(~year)
 )
 
@@ -251,7 +251,7 @@ ps <- list_modify(
     .plotfn() +
     #geom_point(aes(size = n.pup), alpha = 0.7) + # better?
     #geom_point(aes(size = sqrt(n))) +
-    labs(y = "Percent survival to eclosion",
+    labs(y = "Proportion survival to eclosion",
          #size = "N"
          ) +
     # scale_size_area(max_size = 6,
@@ -411,7 +411,7 @@ p$surv_pup + theme(legend.position = "none",
   plot_layout(axes = "collect", 
               guides = "collect",
               ) &
-  labs(y = "Percent survival",
+  labs(y = "Proportion survival",
        x = p_scales$xlab_minT
        ) &
   
@@ -428,10 +428,10 @@ p$surv_pup + theme(legend.position = "none",
     theme(legend.position = "top",
           legend.margin = margin(),
           axis.title.x = element_blank()) +
-    labs(y = "Percent survival\nto pupation",)
+    labs(y = "Proportion survival\nto pupation",)
   ) / 
   (ps$surv_ec + 
-     labs(y = "Percent survival\nto eclosion") +
+     labs(y = "Proportion survival\nto eclosion") +
      guides(col = "none", shape = "none", lty = "none") +
      theme(legend.position = "none",
            strip.background.x = element_blank(),
