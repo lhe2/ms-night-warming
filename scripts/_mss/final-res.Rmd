@@ -152,51 +152,11 @@ mods$int %>% glance()
 ```
 
 
-```{r eval = FALSE}
-# trying afex
-# library(afex)
-
-## see .rds in data/ bc this took 5 yrs to compute
-m <- mixed(is.pup ~ pop*trt.minT + (1|year),
-           family = "binomial", data = dfs_stats$dev_expt,
-           method = "PB")
-
-summary(m) 
-## main difference from below is in the ests for FEs and their p-vals
-
-m1 <- mixed(is.pup ~ pop*trt.minT + (1|year),
-           family = "binomial", data = dfs_stats$dev_expt,
-           method = "LRT",
-           #check_contrasts = FALSE # see note below
-           )
-
-summary(m1) 
-## by default, mixed() uses sum-to-zero contrasts -- so will get different eff size estimates vs the glmer() default (treatment contrasts)
-## see: https://github.com/singmann/afex/issues/4#issuecomment-145884270
-```
 
 
 
-```{r OLD main stats pup survival, eval = FALSE}
-mods <- list(
-  m1 = glm(is.pup ~ year*pop*trt.minT,
-           family = "binomial", data = dfs_stats$dev_expt),
-  m1a = glm(is.pup ~ year*pop*trt.minT + as.factor(is.sup),
-           family = "binomial", data = dfs_stats$dev_expt)
-)
 
-AIC(mods$m1, mods$m1a) # technically better w sup but also lots of missing obs
-anova(mods$m1, test = "Chisq") # can drop the 3-way
 
-mods <- list_modify(
-  mods,
-  m2 = glm(is.pup ~ (year + pop + trt.minT)^2,
-           family = "binomial", data = dfs_stats$dev_expt)
-)
-
-anova(mods$m2, test = "Chisq") #%>% ResToCsv("dev/anova/surv-pup")
-summary(mods$m2)
-```
 
 ## survival to eclosion
 
@@ -305,94 +265,6 @@ summary(mods$add_F) # similar betas to the glmer
 # get effect sizes
 summary(mods$int) # do on the int (instead add) bc otherwise var is actually 0 lol
 # (bc of singular: https://cran.r-project.org/web/packages/afex/vignettes/afex_mixed_example.html#model-setup)
-```
-
-```{r OLD main stats surv to ec, eval = FALSE}
-# filter df bc of including mass.pupa in the model -- m1
-# will fit extra observations
-df <- dfs_stats$dev_expt %>%
-  filter(!is.na(mass.pupa))
-
-mods <- list(
-  m1 = glm(is.ec ~ year*pop*trt.minT,
-           family = "binomial", data = df),
-  m1a = glm(is.ec ~ year*pop*trt.minT + mass.pupa,
-           family = "binomial", data = df)
-)
-
-
-drop1(mods$m1, scope = ~year + pop + trt.minT, test = "LRT")
-drop1(mods$m1, test = "LRT")
-drop1(mods$m1, .~., test = "LRT")
-
-drop1(mods$m1a, test = "LRT")
-# can drop the 3way...
-
-AIC(mods$m1, mods$m1a) 
-anova(mods$m1, mods$m1a, test = "Chisq")
-# including mass is better, per anova + aic
-
-#anova(mods$m1, test = "Chisq") # just year and pop matter lmao
-anova(mods$m1a, test = "Chisq") # 3 way is marginally signif
-
-# try to simplify?
-mods <- list_modify(
-  mods,
-  m2 = glm(is.ec ~ (year + pop + trt.minT)^2 + mass.pupa,
-           family = "binomial", data = df),
-)
-
-AIC(mods$m2, mods$m1a) 
-anova(mods$m2, mods$m1a, test = "Chisq")
-# more complex model is slightly better, per AIC
-
-anova(mods$m1a, test = "Chisq") #%>% ResToCsv("dev/anova/surv-ec")
-summary(mods$m1a)
-```
-
-```{r alt stats surv to ec}
-# excluding pupal mass
-
-mods <- list(
-  m1 = glm(is.ec ~ year*pop*trt.minT,
-           family = "binomial", data = dfs_stats$dev_expt)
-)
-
-drop1(mods$m1, scope = ~year + pop + trt.minT, test = "LRT")
-drop1(mods$m1, .~., test = "LRT")
-
-drop1(mods$m1, test = "LRT") # can drop the 3way...
-anova(mods$m1, test = "Chisq") # 3way is ns
-
-# 2 ways only
-mods <- list_modify(
-  mods,
-  m2 = glm(is.ec ~ (year + pop + trt.minT)^2,
-           family = "binomial", data = dfs_stats$dev_expt),
-)
-
-AIC(mods$m2, mods$m1)  # more complex is very slightly better
-anova(mods$m2, mods$m1, test = "Chisq")
-# tho not significantly different
-
-anova(mods$m2, test = "Chisq") #%>% ResToCsv("dev/anova/surv-ec")
-summary(mods$m2) # sth about 2024...
-```
-
-```{r}
-# looking at pup mass
-dfs_viz$wide %>%
-    filter(is.na(is.LPI),
-           !is.na(is.ec)
-           ) %>%
-    PrepSurvProps() %>%
-    ungroup(year) %>%
-  group_by(is.ec, .add = TRUE) %>%
-  summarise(n = n(),
-            avg.wmass = mean(mass.wander, na.rm = TRUE),
-            se.wmass= se(mass.wander),
-            avg.pmass = mean(mass.pupa, na.rm = TRUE),
-            se.pmass = se(mass.pupa)) %>% View()
 ```
 
 
@@ -629,31 +501,7 @@ anova(mods$int, type = 2) # F test
 summary(mods$int)
 ```
 
-```{r OLD main stats pup mass, eval = FALSE}
-mods <- list(
-  m1 = lm(mass.pupa ~ year*pop*trt.minT*sex,
-           data = dfs_stats$dev_expt
-          )
-)
 
-anova(mods$m1) # ok to just focus on the 2 ways of trt/pop/year and main effect of sex
-
-mods <- list_modify(
-  mods,
-  m2 = lm(mass.pupa ~ (year + pop + trt.minT + sex)^2,
-           data = dfs_stats$dev_expt),
-  m3 = lm(mass.pupa ~ (year + pop + trt.minT)^2 + sex,
-           data = dfs_stats$dev_expt)
-)
-
-anova(mods$m3, mods$m2, mods$m1)
-## adding model complexity doesnt do much
-AIC(mods$m3, mods$m2, mods$m1)
-## m3 = lowest AIC
-
-anova(mods$m3) #%>% ResToCsv("dev/anova/mass-pup")
-summary(mods$m3)
-```
 
 ## eclosion mass
 
@@ -772,48 +620,10 @@ anova(mods$int, type = 2)
 summary(mods$int)
 ```
 
-```{r OLD eclosion stats, eval = FALSE}
-# include pupal mass?
-mods <- list(
-    m1 = lm(mass.eclose ~ year*pop*trt.minT*sex + mass.pupa,
-           data = dfs_stats$dev_expt),
-    m1a = lm(mass.eclose ~ year*pop*trt.minT*sex,
-            data = dfs_stats$dev_expt),
-    m1b = lm(mass.eclose ~ year*pop*trt.minT + mass.pupa,
-            data = dfs_stats$dev_expt)
-)
-
-AIC(mods$m1, mods$m1a, mods$m1b) # yes, based on AIC
-
-# which interactions to keep?
-anova(mods$m1) # main effs, and 2-ways with minT:sex, year:sex
-
-mods <- list_modify(
-  mods,
-  m3 = lm(mass.eclose ~ (year + pop + trt.minT + sex)^2 + mass.pupa,
-          data = dfs_stats$dev_expt),
-  m4 = lm(mass.eclose ~ (year + pop + trt.minT)^2 + sex + mass.pupa,
-          data = dfs_stats$dev_expt),
-  m5 = lm(mass.eclose ~ year*sex + pop + trt.minT*sex + mass.pupa,
-          data = dfs_stats$dev_expt)
-)
-
-anova(mods$m3)
-anova(mods$m4)
-AIC(mods$m1, mods$m3, mods$m4, mods$m5) # isolating the 2ways is better
-
-anova(mods$m3, mods$m4) #m4 better
-anova(mods$m4, mods$m5) #m5 not better than m4?
-anova(mods$m3, mods$m4, mods$m5)
-
-# just keep the one with the 2 ways bc way easier to explain in methods lol
-anova(mods$m3) #%>% ResToCsv("dev/anova/mass-ec")
-summary(mods$m3)
-```
-
 ## collated figs (S2)
 
 ```{r}
+# drop lefthand legend bc simultaneous collecting of axes+guides doesnt work: https://github.com/thomasp85/patchwork/issues/359#event-14027123432
 
 # main
 p$mass_pupsex + theme(legend.position = "none") +
@@ -929,32 +739,6 @@ summary(mods$int)
 summary(mods$add)
 ```
 
-```{r OLD main stats pup dev rate, eval = FALSE}
-mods <- list(
-  m1 = lm(tt.pupa ~ year*pop*trt.minT,
-           data = dfs_stats$dev_expt),
-  m1a = lm(tt.pupa ~ year*pop*trt.minT + as.factor(is.sup),
-           data = dfs_stats$dev_expt)
-)
-
-AIC(mods$m1, mods$m1a) # including sup is better lol
-anova(mods$m1) # ok to focus on 2ways
-anova(mods$m1a)
-
-mods <- list_modify(
-  mods,
-  m2 = lm(tt.pupa ~ (year + pop + trt.minT)^2,
-           dfs_stats$dev_expt),
-  m2a = lm(tt.pupa ~ (year + pop + trt.minT)^2 + as.factor(is.sup),
-           dfs_stats$dev_expt)
-)
-
-AIC(mods$m2, mods$m2a, mods$m1, mods$m1a)
-anova(mods$m2) #%>% ResToCsv("dev/anova/timeto-pup")
-summary(mods$m2)
-```
-
-
 ## time to eclosion
 
 ### main
@@ -1038,24 +822,6 @@ anova(mods$int, type = 2)
 # see: https://stats.stackexchange.com/questions/469329/intercept-significant-in-glmer-and-lmer#469354
 summary(mods$int)
 summary(mods$add)
-```
-
-```{r OLD stats ec time, eval = FALSE}
-mods <- list(
-  m1 = lm(tt.eclose ~ year*trt.minT*pop,
-          data = dfs_stats$dev_expt)
-)
-
-# # look for outliers
-# autoplot(mods$m1, which = c(4,6))
-# 
-# # high leverage
-# dfs_stats$dev_expt[which(hatvalues(mods$m1) > 2*length(coef(mods$m1))/length(residuals(mods$m1))),] #%>% View()
-# # high influence
-# dfs_stats$dev_expt[which(cooks.distance(mods$m1) > 4/length(residuals(mods$m1))),] #%>% View()
-
-anova(mods$m1) #%>% ResToCsv("dev/anova/timeto-ec") # keep the 3way
-# i think this is prob bc of how Late the 2024 bugs were collected LOL
 ```
 
 
@@ -1160,8 +926,6 @@ Anova(mods$nof25, type = 2)
 ## matters in 2025 but results are still similar if fridge is dropped
 ```
 
-
-
 ```{r}
 # 2023
 mods <- lm(tt.long ~ pop*trt.minT, 
@@ -1190,81 +954,6 @@ drop1(mods, scope = ~ ., test = "F")
 
 
 
-### stats (old)
-do years separately!
-
-```{r}
-# df prep
-dfs <- list(
-  all = dfs_stats$dev_all,
-  y23 = dfs_stats$dev_expt %>% filter(year == 2023),
-  y25 = dfs_stats$dev_expt %>% filter(year == 2025)
-) %>%
-  lapply(., \(x){
-    x %>%
-      filter(#if.fridge == 0, 
-             if.mated == 1)
-  })
-```
-
-```{r}
-# 2023 longev
-
-# check if ctrls and expt are different
-anova(lm(tt.long ~ pop*trt.type, data = filter(dfs$all, year == 2023)))
-anova(lm(tt.long ~ pop*trt, data = filter(dfs$all, year == 2023)))
-## nope!
-
-# ANOVA
-mods <- list(
-  m1 = lm(tt.long ~ pop*trt.minT, data = dfs$y23),
-  m1a = lm(tt.long ~ pop*trt.minT*sex, data = dfs$y23)
-)
-
-add1(mods$m1, scope = ~ . + sex + mass.eclose, test = "F")
-
-#add1(mods$m1a, scope = formula(mods$m1a)[-2], test = "F")
-anova(mods$m1, mods$m1a) # sex does not improve model
-
-mods <- list_modify(
-  mods,
-  m2 = lm(tt.long ~ pop*trt.minT + mass.eclose, data = dfs$y23)
-)
-
-anova(mods$m1, mods$m2) # ec mass doesnt improve model
-
-anova(mods$m1) #%>% ResToCsv("dev/anova/long-23") # nothin matters!!
-```
-
-```{r}
-# 2025 longev
-
-# check if ctrls and expt are different
-anova(lm(tt.long ~ pop*trt.type, data = filter(dfs$all, year == 2025)))
-anova(lm(tt.long ~ pop*trt, data = filter(dfs$all, year == 2025))) # yes, but prob bc of unbalanced groups
-## so nope!
-
-# ANOVA
-mods <- list(
-  m1 = lm(tt.long ~ pop*trt.minT, data = dfs$y25),
-  m1a = lm(tt.long ~ pop*trt.minT*sex, data = dfs$y25)
-)
-
-add1(mods$m1, scope = ~ . + sex + mass.eclose, test = "F")
-anova(mods$m1, mods$m1a)  # sex doesnt improve model
-
-mods <- list_modify(
-  mods,
-  m2 = lm(tt.long ~ pop*trt.minT + mass.eclose, data = dfs$y25)
-)
-
-anova(mods$m1, mods$m2) # if no fridge bugs, ec mass doesnt improve model. otherwise marginal
-
-anova(mods$m1) #%>% ResToCsv("dev/anova/long-25") # minT matters...!!
-
-# if you drop 40-33?
-anova(lm(tt.long ~ pop*trt.minT, data = dfs$y25 %>% filter(trt.minT != 33))) # similar results
-```
 
 ## sample sizes
 ```{r sample sizes longevity, eval=FALSE}
@@ -1964,161 +1653,4 @@ ps$dev_GRwander / ps$dev_mortality +
         )
 
 #ResToFig("supp/dev_outcomes.png")
-```
-
-
-
-
-# ## dump (ref only)
-
-## supp dev patchwork figs
-
-post-mortem: will use variable/aesthetic pairings that match what's being done in the main figs instead!
-
-
-```{r eval = FALSE}
-# add facet var
-dfs_viz[c("wide", "long")] <- dfs_viz[c("wide", "long")] %>%
-  lapply(., \(x){
-    x %>%
-      mutate(trt.facet = case_when(trt == 260 ~ "ctrl",
-                                   pop == "lab" ~ "lab",
-                                   pop == "field" ~ "field"),
-             trt.facet = factor(trt.facet))
-  })
-
-# legend fn for patchwork plots (trt.type/yr)
-AddLeg_Patchwork <- function(){
-  list(
-    labs(lty = "population", shape = "population"),
-    scale_shape_manual(values = p_scales$shp_pop),
-    scale_linetype_manual(values = p_scales$lty_pop),
-    guides(shape = guide_legend(override.aes = list(linetype = c("255F", "solid"))))
-  )
-}
-```
-
-```{r supp fig pup survival patchwork, eval = FALSE}
-.plotfn <- function(x){
-  x %>% 
-    ggplot(aes(y = prop.pup,
-               shape = pop, lty = pop)) +
-    geom_point(size = 2) +
-    geom_line() +
-    geom_errorbar(aes(ymax = prop.pup + se.pup,
-                      ymin = prop.pup - se.pup),
-                  width = 0.25, lty = "solid", show.legend = FALSE) +
-    facet_wrap(~ trt.facet, labeller = as_labeller(p_scales$facs_trtpop)) +
-    labs(y = "% survived to pupation") +
-    AddLeg_Patchwork() +
-    scale_color_brewer(palette = "Dark2") +
-    theme_bw()
-}
-
-p1 <- dfs_viz$wide %>%
-  filter(trt == 260) %>%
-  CalcSurvProps_def() %>%
-  .plotfn() +
-  aes(x = year, 
-      group = pop)
-
-p2 <- dfs_viz$wide %>%
-  filter(trt != 260) %>%
-  CalcSurvProps_def() %>%
-  .plotfn() +
-  aes(x = trt,
-      group = year,
-      col = year) +
-  labs(x = p_scales$xlab_minT) +
-  scale_x_discrete(labels = p_scales$labs_minT)
-
-p1 + p2 +
-  plot_layout(widths = c(1, 2),
-              guides = "collect", axes = "collect") &
-  ylim(c(0, 1))
-```
-
-```{r supp fig pup dev rate patchwork, eval = FALSE}
-df <- dfs_viz$long %>%
-  CalcDevSS_ad() %>%
-  filter(instar == "pupa")
-
-.plotfn <- function(x){
-  x %>% 
-    ggplot(aes(y = avg.devrate,
-               shape = pop, lty = pop
-               )) +
-    geom_point(size = 2) +
-    geom_line() +
-    geom_errorbar(aes(ymax = avg.devrate + se.devrate,
-                      ymin = avg.devrate - se.devrate),
-                  width = 0.25, lty = "solid", show.legend = FALSE) +
-    labs(y = "larval development rate (1/days)") +
-    scale_color_brewer(palette = "Dark2") +
-    AddLeg_Patchwork() +
-    theme_bw()
-}
-
-p1 <- df %>%
-  filter(trt == 260) %>%
-  .plotfn() +
-  aes(x = year, group = pop)
-
-p2 <- df %>%
-  filter(trt != 260) %>%
-  .plotfn() +
-  aes(x = trt, group = interaction(pop, year), col = year) +
-  scale_x_discrete(labels = p_scales$labs_minT) +
-  labs(x = p_scales$xlab_minT)
-
-p1 + p2 +
-  plot_layout(widths = c(1, 2),
-              guides = "collect", axes = "collect") &
-  ylim(c(0.029, 0.054))
-```
-
-```{r supp fig adult longevity patchwork, eval = FALSE}
-df <- dfs_viz$long %>%
-    filter(if.fridge == 0,
-           instar == "long") %>%
-    CalcDevSS_ad()
-
-.plotfn <- function(x){
-  x %>%
-    ggplot(aes(y = avg.tt,
-               shape = pop, lty = pop
-               )
-           ) +
-    geom_errorbar(aes(ymin = avg.tt - se.tt,
-                      ymax = avg.tt + se.tt),
-                  width = 0.5, lty = "solid", show.legend = FALSE) +
-    geom_point(size = 2) + 
-    geom_line() +
-    facet_grid(~ trt.facet, labeller = as_labeller(p_scales$facs_trtpop)) +
-    labs(y = "adult longevity (days)",) +
-    theme_bw() +
-    AddLeg_Patchwork() +
-    ylim(c(4, 17.5))
-}
-
-p1 <-  df %>%
-  filter(trt == 260) %>%
-  .plotfn() +
-  aes(x = year,
-      group = pop) +
-  labs(x = "year")
-
-p2 <- df %>%
-  filter(trt != 260) %>%
-  .plotfn() +
-  aes(x = trt,
-      col = year,
-      group = interaction(year, pop)) +
-  scale_x_discrete(labels = p_scales$labs_minT) +
-  scale_color_brewer(palette = "Dark2") +
-  labs(x = p_scales$xlab_minT)
-
-p1 + p2 +
-  plot_layout(widths = c(1,2),
-              axes = "collect", guides = "collect")
 ```
