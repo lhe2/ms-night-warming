@@ -1,15 +1,17 @@
-# ntw wrangle dev fns
-# 2026-03-12
+# development data wrangle functions
 
-## making ntw wrangle more like tdt wrangle.
-## just the wrangle/summary fns are here -- the filtering/grouping is in analysis-viz
+## some convenience functions for data wrangling & summary stats
 
-## load math fns
+# load math fns
 source(here("scripts/wrangle/utils.R"))
 
 # pivoting ----------------------------------------------------------------
 
 # see wrangle/utils for SSToLong
+
+#' DevToLong():
+#' pivots wide developmental data to long
+
 DevToLong <- function(wide_df){
   wide_df %>%
     pivot_longer(cols = starts_with(c("jdate", "mass", "tt")),
@@ -23,9 +25,13 @@ DevToLong <- function(wide_df){
 
 
 # dev calcs -----------------------------------------------------------------
-## df prep
-# establish some "default" filters and groups for larval and adult dev,
-# with some extra manipulations depending on the life stage.
+# df prep
+## establish some "default" filters and groups for larval and adult dev,
+## with some extra manipulations depending on the life stage.
+
+#' Prep<Stage>SS():
+#' takes a long development df and does some preliminary filtering + grouping for
+#' a downstream summarise() or Calc<Stage>SS()
 
 PrepLarvalSS <- function(long_df){
   long_df %>%
@@ -44,6 +50,13 @@ PrepAdultSS <- function(long_df){
 }
 
 # development summary stats
+
+#' CalcDevSS():
+#' typically downsteam of Prep<Stage>SS(), crunches summary stats
+#' 
+#' CalcDevSS_<stage>():
+#' combines the Prep<Stage>() and Calc() fns into 1 for convenience
+
 CalcDevSS <- function(long_df){
   long_df %>%
     mutate(logmass = log(mass),
@@ -72,9 +85,11 @@ CalcDevSS_la <- function(long_df){
 }
 
 
-# proportions calcs --------------------------------------------------------------------
+# survival props --------------------------------------------------------------------
 
-## survival proportions
+#' see above for function naming
+
+# df prep
 PrepSurvProps <- function(wide_df){
   wide_df %>% 
     filter(pop != "col",
@@ -83,6 +98,7 @@ PrepSurvProps <- function(wide_df){
     group_by(across(c(year, pop, diet, starts_with("trt"))), .add = TRUE)
 }
 
+# calc summary stats
 CalcSurvProps <- function(wide_df){
   wide_df %>%
     summarise(#n = n(),

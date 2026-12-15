@@ -1,12 +1,8 @@
-# ntw mss analysis loading.R
-# 2026-05-24
+# analysis loading
 
 # purpose:
-## for loading libs, data, utilities, etc collated viz/stats analysis
-## for ntw mss.
+## for loading libs,  utilities; tidied data, etc collated for viz/stats analysis
 ## also sets factor levels, etc for plotting/stats
-
-
 
 # libs ----------------------------------------------------------
 library(tidyverse)
@@ -17,8 +13,7 @@ library(patchwork) # plot_layout
 # stats
 library(lme4) # lmer, glmer
 library(lmerTest) # overload lme4::lmer to get p-vals on fixed effs 
-  ## drop1/anova(type=2) for lmms
-
+  ## drop1() for glms; anova(type=2) for lmms
 
 conflicted::conflicts_prefer(
   dplyr::select(),

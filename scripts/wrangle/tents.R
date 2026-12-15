@@ -1,24 +1,15 @@
-# ntw wrangle tents fns
-# 2026-03-16
+# tent data wrangle functions
 
-# utility fns for grouping + summary stats calcing
-# (so can make custom subsets on the fly)
+## utility fns for grouping + summary stats calcing
+## (follows a similar function naming schema as in `wrangle/dev.R`)
 
-## load
+# load math utils
 source(here("scripts/wrangle/utils.R"))
 
-#' CalcTentCounts:
-#' for modeling dfs (#s at the cage level) + SS for viz (to group by trt later)
-#' misc TODO:
-#' - should calc tent duration here, but would need to do the following:
-#'  - need to do this with a df containing f.added and
-#'    f.removed. (i.e. 1st day = 1st day of f.addition and 
-#'    last day = day (after?) the final f was removed)
-#'  - just doing `n()` ≠ days a tent existed, bc only counts the # of rows 
-#'    that egg collection/hatch and m/f data are available for.
-#'  - doing `last(jdate)-first(jdate)` isnt right either, bc
-#'    some of the `jdate` rows are for hatch days that occur after the 
-#'    tent was closed (i.e. last f was removed)
+# wrangle functions -------------------------------------------------------
+
+#' CalcTentCounts():
+#' for modeling dfs (#s at the cage level) + summary stats for viz (to group by trt later)
 
 CalcTentCounts <- function(raw_df){
   raw_df %>%
@@ -38,12 +29,12 @@ CalcTentCounts <- function(raw_df){
     ungroup()
 }
 
-#' CalcTentSS:
+#' CalcTentSS():
 #' for mate type combo SS (for viz). 
 #' 
 #' USAGE:
 #' grpd_df: need to run CalcTentCounts beforehand and regroup at the `mate` and `trt` level.
-#' 
+
 CalcTentSS <- function(grpd_df){
   
   grpd_df %>%
@@ -81,5 +72,3 @@ CalcTentSS <- function(grpd_df){
                   ~ replace(.x, is.nan(.x), NA))) %>% 
     ungroup()
 }
-
-

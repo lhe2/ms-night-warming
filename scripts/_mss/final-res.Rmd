@@ -1,6 +1,5 @@
 ---
-title: "final ntw results"
-date: "2026-05-24"
+title: "main and supplemental analyses"
 ---
 
 # preamble and setup

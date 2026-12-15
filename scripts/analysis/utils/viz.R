@@ -1,5 +1,9 @@
-# ntw 2025 viz utils
-# 2025-11-28
+# ntw viz utils
+
+## scale values and plotting functions for
+## consistent-looking plots
+
+
 # scale values ------------------------------------------------------------
 
 p_scales <- list(

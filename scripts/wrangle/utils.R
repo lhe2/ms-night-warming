@@ -1,25 +1,26 @@
 # global wrangle util fns
-# 2026-03-11
 
-# aka the summary stats fns
+## aka the summary stats fns
 
-### SUMMARY STATS ###
+# summary stats -----------------------------------------------------------
+
 # standard error
 se <- function(x){ 
   sd(na.omit(x))/sqrt(length(na.omit(x)))
 }
 
 # standard error of a proportion
-# where p = x/n
+## where p = x/n
 seprop <- function(p, n){
   sqrt((p*(1-p))/n)
 }
 
 
-## PLOTTING/PIVOTING ##
+# pivoting ----------------------------------------------------------------
 
-# pivoting for more condensed plotting of SS
-# generic: mostly for dev data but works for anything with the "avg.*", "se.*, "prop.*" name format
+# generic pivoting for more condensed plotting of SS
+## mostly for dev data, but works for anything with the "avg.*", "se.*, "prop.*" name format
+
 SSToLong <- function(wide_ss){
   wide_ss %>%
     pivot_longer(cols = starts_with(c("avg", "se", "prop")),
