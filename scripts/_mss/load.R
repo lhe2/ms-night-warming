@@ -122,14 +122,32 @@ ResToFig <- function(filename){
 
 # development data --------------------------------------------------------
 
-## development data
-source(here("scripts/analysis/load-dev.R"))
+# load + tidy dfs
+dfs_tidy <- list(
+  wide = 
+    read.csv(here("data/mss_dev.csv"), header = TRUE) %>%
+    mutate(across(starts_with("date."),  ~ as.Date(.x, format = "%Y-%m-%d")),
+           across(starts_with("date."), ~ as.numeric(.x))) %>%
+    rename_with(., ~paste0("j", .), starts_with("date.")) %>%
+    mutate(tt.3rd = jdate.3rd - jdate.hatch,
+           tt.4th = jdate.4th - jdate.hatch,
+           tt.5th = jdate.5th - jdate.hatch,
+           tt.6th = jdate.6th - jdate.hatch,
+           tt.7th = jdate.7th - jdate.hatch,
+           tt.8th = jdate.8th - jdate.hatch,
+           tt.wander = jdate.wander - jdate.hatch,
+           tt.pupa = case_when(!is.na(jdate.pupa) ~ jdate.pupa - jdate.hatch,
+                               !is.na(jdate.LPI) ~ jdate.LPI - jdate.hatch),
+           tt.eclose = jdate.eclose - jdate.pupa,
+           tt.long = jdate.long - jdate.eclose
+    )
+)
 
-# dfs_tidy <- dfs_tidy %>%
-#   lapply(., \(x){
-#     x %>%
-#       filter(!(year == 2023 & cohort %in% c("A", "B")))
-#   })
+dfs_tidy <- list_modify(
+  dfs_tidy,
+  long = dfs_tidy$wide %>%
+    DevToLong()
+)
 
 # viz dfs: drop colony bugs + factorise for graphing
 dfs_viz <- list(
@@ -169,8 +187,16 @@ dfs_stats <- list(
 
 # egg data ----------------------------------------------------------------
 
-## viz dfs: 
-source(here::here("scripts/tidy/R/tents.R"))
+# load + prep tidy df
+dfs_tidy <- list_modify(
+  dfs_tidy,
+  tents = 
+    read.csv(here("data/mss_tents.csv"), header = TRUE) %>%
+    mutate(date = as.Date(date, format = "%Y-%m-%d"),
+           date = as.numeric(date)) %>%
+    rename(jdate = date)
+)
+
 
 dfs_viz <- list_modify(
   dfs_viz,
