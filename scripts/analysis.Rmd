@@ -5,36 +5,13 @@ title: "main and supplemental analyses"
 # preamble and setup
 
 ```{r pathfinding, message=FALSE}
-here::i_am("scripts/_mss/final-res.Rmd")
-```
-
-for collated viz + stats results for ntw mss
-
--   notes on the viz:
-    -   main viz = focuses on trt type (NTW vs control), minimum temp, population
-    -   supp viz = includes year and sex (if applicable)
--   notes on the stats:
-    -   main stats = focuses on the NTW bugs and population, minimum temp as predictors
-    - variable order does matter lol (ie `pop*minT` vs `minT*pop`). for the most part, will do models as pop first. 
-    - using [this method](https://lmackerman.com/notebooks/prose_statistics.nb.html#Interaction_effect) for testing signif of effects (ie do LRTs via `anova(m1, m2)` instead of `drop1` (type ii anova/refits from dropping single terms) or `Anova()` (wald tests))
-      - [read more](https://stats.stackexchange.com/questions/37805/why-do-anova-and-drop1-provided-different-answers-for-glmms)
-    
-main results/figs:
-
-1. survival: hatch to pupation; hatch to eclosion
-2. mass: pupal mass; eclosion mass
-3. development time: hatch to pupation, pupation to eclosion
-4. adult lifespan (2023 vs 2025)
-5. adult reproduction (2023 vs 2025)
-
-- everything should have a supp + stats section :)
-- posthoc is in a separate script.
+here::i_am("scripts/analysis.Rmd")
 
 
 # loading
 
 ```{r data and libs, message=FALSE}
-source(here::here("scripts/_mss/load.R"))
+source(here::here("scripts/utils/load.R"))
 ```
 
 ```{r plot objects}

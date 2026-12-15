@@ -27,14 +27,14 @@ library(here)
 source(here("scripts/wrangle/dev.R"))
 source(here("scripts/wrangle/tents.R"))
 
-source(here("scripts/analysis/utils/viz.R"))
+source(here("scripts/utils/viz.R"))
 
 # development data --------------------------------------------------------
 
 # load + tidy dfs
 dfs_tidy <- list(
   wide = 
-    read.csv(here("data/mss_dev.csv"), header = TRUE) %>%
+    read.csv(here("data/dev.csv"), header = TRUE) %>%
     mutate(across(starts_with("date."),  ~ as.Date(.x, format = "%Y-%m-%d")),
            across(starts_with("date."), ~ as.numeric(.x))) %>%
     rename_with(., ~paste0("j", .), starts_with("date.")) %>%
@@ -97,7 +97,7 @@ dfs_stats <- list(
 dfs_tidy <- list_modify(
   dfs_tidy,
   tents = 
-    read.csv(here("data/mss_tents.csv"), header = TRUE) %>%
+    read.csv(here("data/tents.csv"), header = TRUE) %>%
     mutate(date = as.Date(date, format = "%Y-%m-%d"),
            date = as.numeric(date)) %>%
     rename(jdate = date)

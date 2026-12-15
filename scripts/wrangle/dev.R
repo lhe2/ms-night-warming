@@ -3,7 +3,7 @@
 ## some convenience functions for data wrangling & summary stats
 
 # load math fns
-source(here("scripts/wrangle/utils.R"))
+source(here("scripts/wrangle/summary.R"))
 
 # pivoting ----------------------------------------------------------------
 

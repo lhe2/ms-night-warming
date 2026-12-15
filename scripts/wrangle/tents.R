@@ -1,10 +1,10 @@
-# tent data wrangle functions
+# tent/reproduction data wrangle functions
 
 ## utility fns for grouping + summary stats calcing
 ## (follows a similar function naming schema as in `wrangle/dev.R`)
 
 # load math utils
-source(here("scripts/wrangle/utils.R"))
+source(here("scripts/wrangle/summary.R"))
 
 # wrangle functions -------------------------------------------------------
 
