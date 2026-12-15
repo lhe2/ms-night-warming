@@ -6,7 +6,45 @@ title: "main and supplemental analyses"
 
 ```{r pathfinding, message=FALSE}
 here::i_am("scripts/analysis.Rmd")
+```
 
+## overview
+
+- notes on the script organisation
+  - see chunk headers/outline numbering for fig/table numbers
+  - organised into main figs/table ("fig #", "table #", "#"), then supp figs/tables
+    ("fig S#" or "table S#" or "ST#")
+    
+- notes on running the code:
+  - some recycling of object names across different response variables: `.plotfn()` for plots; `df` and `mods` for stats
+  - check that `lmerTest::lmer` is loaded for type ii ANOVAs
+    
+- notes on the figs/stats
+  - main figs: focuses on the treatment type (NTW vs control), minimum temperature, population
+  - supp figs: includes year and sex (if applicable)
+  - main stats: NTW bugs only; with population and minimum temperature as predictors
+  
+## figs/table list
+
+**main figs/tables**
+
+- Fig/Table 1: Larval and pupal survival + ANOVA
+- Fig/Table 2: Pupal and adult mass + ANOVA
+- Fig/Table 3: Larval and adult development time + ANOVA
+- Fig/Table 4: Adult lifespan + ANOVA
+
+**supplemental figs/tables**
+
+- Supp Table 1: Development sample sizes
+- Supp Table 2: Lifespan & reproduction sample sizes
+- Supp Table 3: Total larval & pupal survival/development times
+- Supp Fig 1: Yearly larval and pupal survival
+- Supp Fig 2: Yearly pupal and adult mass
+- Supp Fig 3: Yearly larval and adult development time
+- Supp Fig 4: Eggs collected
+- Supp Fig 5: Eggs Hatched
+- Supp Fig 6: Larval growth and mortality
+- Supp Fig 7: Supernumerary proportions
 
 # loading
 
@@ -20,7 +58,7 @@ p <- list() # main plots
 ps <- list() # supp plots
 ```
 
-# ## main figs/tables
+# # main figs/tables #
 
 # survival
 
@@ -588,9 +626,9 @@ mods <- lm(tt.long ~ pop*trt.minT,
 drop1(mods, scope = ~ ., test = "F")
 ```
 
-# ## supplemental
+# # supplemental #
 
-# # sample sizes 
+# sample sizes 
 
 ## dev N (ST1)
 
@@ -637,7 +675,7 @@ dfs_stats$eggs %>%
             tot.hatch = sum(n.hatch))
 ```
 
-# # reproduction
+# reproduction
 
 ## eggs collected (S4)
 
@@ -676,7 +714,7 @@ dfs_viz$eggs_n %>%
 ```
 
 
-# # development
+# development
 
 ## total survival & dev (ST3)
 
