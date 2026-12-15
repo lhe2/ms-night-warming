@@ -34,7 +34,7 @@ main results/figs:
 
 # loading
 
-```{r data, message=FALSE}
+```{r data and libs, message=FALSE}
 source(here::here("scripts/_mss/load.R"))
 ```
 
@@ -44,9 +44,9 @@ p <- list() # main plots
 ps <- list() # supp plots
 ```
 
-# ## development
+# ## main figs/tables
 
-# (1) survival
+# survival
 
 ## survival to pup
 
@@ -70,7 +70,7 @@ ps <- list() # supp plots
 }
 ```
 
-```{r main fig pup survival}
+```{r fig 1 pup survival}
 p <- list_modify(
   p,
   surv_pup =
@@ -90,7 +90,8 @@ p$surv_pup
 ```
 
 ### supp
-```{r supp fig pup survival}
+
+```{r fig S1 pup survival}
 ps <- list_modify(
   ps,
   surv_pup =
@@ -106,7 +107,7 @@ ps$surv_pup
 
 ### stats
 
-```{r NEW main stats pup survival}
+```{r table 1 pup survival}
 # fit models
 mods <- list(
   int = glmer(is.pup ~ pop*trt.minT + (1|year),
@@ -178,8 +179,8 @@ mods$int %>% glance()
 }
 ```
 
-```{r main fig adult survival}
 # TODO include sample size?
+```{r fig 1 adult survival}
 p <- list_modify(
   p,
   surv_ec = 
@@ -202,7 +203,7 @@ p$surv_ec
 
 ### supp
 
-```{r supp fig ec survival}
+```{r fig S1 ec survival}
 ps <- list_modify(
   ps,
   surv_ec = 
@@ -225,7 +226,7 @@ ps$surv_ec
 
 ### stats
 
-```{r NEW main stats ec survival}
+```{r table 1 ec survival}
 # fit models
 mods <- list(
   int = glmer(is.ec ~ pop*trt.minT + (1|year),
@@ -268,10 +269,9 @@ summary(mods$int) # do on the int (instead add) bc otherwise var is actually 0 l
 ```
 
 
-## collated figs (S1)
+## collated figs (1, S1)
 
-```{r}
-# main
+```{r fig 1 survival}
 p$surv_pup + theme(legend.position = "none",  
                    #axis.title.x = element_blank()
                    ) + 
@@ -292,10 +292,11 @@ p$surv_pup + theme(legend.position = "none",
         plot.tag = element_text(face = "bold")
         ) &
   ylim(c(0, 1))
+```
 
 #ResToFig("dev-surv")
 
-# supp
+```{r fig S1 survival}
 (ps$surv_pup + 
     theme(legend.position = "top",
           legend.margin = margin(),
@@ -347,7 +348,7 @@ df <- dfs_viz$long %>%
          instar == "pupa")
 ```
 
-```{r main figs pup mass}
+```{r fig 2 pup mass}
 p <- list_modify(
   p,
   mass_pup = # sexes combined
@@ -375,7 +376,7 @@ p$mass_pupsex # use this, per stats
 
 ### supp
 
-```{r supp figs pup mass}
+```{r fig S2 pup mass}
 ps <- list_modify(
   ps,
   # sexes combined
@@ -449,7 +450,7 @@ ps$mass_pupsex2
 
 ### stats
 
-```{r NEW main stats pup mass}
+```{r table 2 pup mass}
 # fit models
 df <- dfs_stats$dev_expt %>% filter(!is.na(sex))
 
@@ -513,7 +514,7 @@ df <- dfs_viz$long %>%
          instar == "eclose")
 ```
 
-```{r main fig eclosion mass}
+```{r fig 2 eclosion mass}
 p <- list_modify(
   p,
   mass_ec = # sexes combined
@@ -541,7 +542,7 @@ p$mass_ecsex
 
 ### supp
 
-```{r supp figs eclosion mass}
+```{r fig S2 eclosion mass}
 ps <- list_modify(
   ps,
   # sexes combined
@@ -580,7 +581,7 @@ ps$mass_ecsex
 
 ### stats
 
-```{r NEW main stats eclosion mass}
+```{r table 2 eclosion mass}
 # fit models
 df <- dfs_stats$dev_expt %>% filter(!is.na(sex))
 
@@ -620,12 +621,11 @@ anova(mods$int, type = 2)
 summary(mods$int)
 ```
 
-## collated figs (S2)
+## collated figs (2, S2)
 
-```{r}
 # drop lefthand legend bc simultaneous collecting of axes+guides doesnt work: https://github.com/thomasp85/patchwork/issues/359#event-14027123432
 
-# main
+```{r fig 2 mass}
 p$mass_pupsex + theme(legend.position = "none") +
   p$mass_ecsex +
   plot_annotation(tag_levels = "A") +
@@ -637,7 +637,7 @@ p$mass_pupsex + theme(legend.position = "none") +
 
 #ResToFig("dev-mass")
 
-# supp
+```{r fig S2 mass}
 (ps$mass_pupsex +
     theme(legend.position = "top",
           legend.margin = margin(),
@@ -676,7 +676,7 @@ p$mass_pupsex + theme(legend.position = "none") +
 
 ### main
 
-```{r main fig time to pup}
+```{r fig 3 time to pup}
 p <- list_modify(
   p,
   time_pup =
@@ -694,7 +694,7 @@ p$time_pup
 ```
 
 ### supp
-```{r supp fig time to pup}
+```{r fig S3 time to pup}
 ps <- list_modify(
   ps,
   time_pup = 
@@ -711,8 +711,8 @@ ps$time_pup
 
 ### stats
 
-```{r NEW main stats pup time}
 # fit full and depleted models
+```{r table 3 pup time}
 mods <- list(
   int = lmer(tt.pupa ~ pop*trt.minT + (1|year),
              data = dfs_stats$dev_expt),
@@ -745,7 +745,7 @@ summary(mods$add)
 
 outliers are only in the ctrl trt so just ignore ig
 
-```{r main fig pup duration}
+```{r fig 3 pup duration}
 p <- list_modify(
   p,
   time_ec = 
@@ -770,7 +770,7 @@ p$time_ec
 
 ### supp
 
-```{r}
+```{r fig S3 pup duration}
 ps <- list_modify(
   ps,
   time_ec = 
@@ -789,8 +789,8 @@ ps$time_ec
 ```
 
 ### stats
-```{r NEW main stats ec time}
 # fit full and depleted models
+```{r fig 3 ec time}
 mods <- list(
   int = lmer(tt.eclose ~ pop*trt.minT + (1|year),
              data = dfs_stats$dev_expt),
@@ -825,20 +825,20 @@ summary(mods$add)
 ```
 
 
-## collated figs (S3)
+## collated figs (3, S3)
 
-```{r}
-# main
+```{r fig 3 dev time}
 p$time_pup+ p$time_ec +
   plot_annotation(tag_levels = "A") +
   plot_layout(axes = "collect", guides = "collect") &
   theme(plot.title = element_text(hjust = 0.5),
         plot.tag = element_text(face = "bold")) &
   ylim(c(20, 33))
+```
 
 #ResToFig("dev-time")
 
-# supp
+```{r fig S3 dev time}
 (ps$time_pup +
     theme(legend.position = "top",
           legend.margin = margin(),
@@ -868,7 +868,7 @@ p$time_pup+ p$time_ec +
 
 ### main
 
-```{r}
+```{r fig 4 longevity}
 dfs_viz$long %>%
   filter(if.fridge == 0,
          instar == "long",
@@ -926,7 +926,7 @@ Anova(mods$nof25, type = 2)
 ## matters in 2025 but results are still similar if fridge is dropped
 ```
 
-```{r}
+```{r table 4 2023 longevity}
 # 2023
 mods <- lm(tt.long ~ pop*trt.minT, 
              data = dfs_stats$dev_expt %>% filter(year == 2023,
@@ -937,7 +937,7 @@ drop1(mods, scope = ~ ., test = "F") %>% write_clip()
 # nothing is sig
 ```
 
-```{r}
+```{r table 4 2025 longevity}
 # 2025
 mods <- lm(tt.long ~ pop*trt.minT, 
              data = dfs_stats$dev_expt %>% filter(year == 2025,
@@ -952,28 +952,13 @@ drop1(mods, scope = ~ ., test = "F")
 # trt is sig
 ```
 
+# ## supplemental
 
+# # sample sizes 
 
+## dev N (ST1)
 
-## sample sizes
-```{r sample sizes longevity, eval=FALSE}
-dfs_viz$long %>%
-  filter(if.fridge == 0,
-         instar == "long",
-         year != 2024,
-         if.mated == 1) %>%
-  CalcDevSS_ad() %>% 
-  select(c(year, pop, trt, n,
-           ends_with("tt"))) #%>% ResToCsv("dev/ss/timeto-longevity")
-```
-
-# ## supp
-
-# # tables
-
-## (ST1)  sample sizes
-
-```{r}
+```{r table S1 dev N}
 dfs_viz$wide %>%
   group_by(year, pop, trt) %>%
   summarise(n = sum(!is.na(is.pup)), # no culled
@@ -989,24 +974,26 @@ dfs_viz$wide %>%
             ec_m = sum(is.ec == 1 & sex == "m" & !is.na(jdate.eclose), na.rm = TRUE),
             ec_f = sum(is.ec == 1 & sex == "f" & !is.na(jdate.eclose), na.rm = TRUE),
             ec_dia = sum(is.ec == 1 & is.na(jdate.eclose), na.rm = TRUE), #inaccurate diapausers (i.e. no mass/date)
-            
-            ad = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0, na.rm = TRUE),
-            ad_m = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0 & sex == "m", na.rm = TRUE),
-            ad_f = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0 & sex == "f", na.rm = TRUE),
-            ) #%>% #ResToCsv("dev/n/surv")
-  #ResToCsv("sample-sizes")
 
 # checks for LPIs/diapausers
 # dfs_viz$wide %>% filter(#is.na(jdate.pupa) | is.na(jdate.LPI) |
 #                           is.ec == 1 & is.na(jdate.eclose)) %>% View()
 # dfs_viz$wide %>% filter(year == 2024 & is.pup >=1 & pop == "field" & trt %in% c("260", "419")) %>% View() 
 #dfs_viz$wide %>% filter(is.ec == 1 & (is.na(jdate.eclose)|is.na(mass.eclose))) %>% View()
+            ) 
 ``` 
 
-## (ST2) mating replicates
+## tents N (ST2)
 
-```{r}
-
+```{r table S2 tents N}
+# lifespan
+dfs_viz$wide %>%
+  group_by(year, pop, trt) %>%
+  summarise(
+    ad = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0, na.rm = TRUE),
+    ad_m = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0 & sex == "m", na.rm = TRUE),
+    ad_f = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0 & sex == "f", na.rm = TRUE),
+  )
 
 # per cage
 dfs_stats$eggs %>%
@@ -1033,17 +1020,14 @@ dfs_stats$eggs %>%
 
 # # reproduction
 
+## eggs collected (S4)
 
-## (S4) eggs collected
-
-### main
-
-```{r box and whisker}
 pd <- 0.75
 
 gg <- dfs_viz$eggs_n %>%
   ggplot(aes(y = n.coll.perf)) +
   geom_boxplot(position = position_dodge(width = pd),
+```{r fig S4 eggs collected}
                outlier.shape = NA) +
   geom_point(data = dfs_viz$eggs_n,
              aes(size = n.f),
@@ -1084,6 +1068,7 @@ gg +
 ```
 
 
+## eggs hatched (S5)
 
 ```{r point plot, eval=FALSE}
 .plotfn <- function(x){
@@ -1210,16 +1195,13 @@ drop1(update(mods$expt_all, ~ . - trt.minT:mate.ishs), test = "Chisq") # no effe
 ```
 
 
-## (S5) eggs hatched
 
-### main
-
-```{r box and whisker}
 pd <- 0.75
 
 gg <- dfs_viz$eggs_n %>% #mutate(log = log(n.coll)) %>% View()
   ggplot(aes(y = p.hatch.perc)) +
   geom_boxplot(position = position_dodge(width = pd),
+```{r fig S5 eggs hatched}
                outlier.shape = NA
                ) +
   geom_point(data = dfs_viz$eggs_n,
@@ -1330,52 +1312,40 @@ drop1(mods$expt_win, test = "Chisq") # tho minT is sig?
 
 # sex effects
 drop1(mods$all, test = "Chisq") # minT is sig
+# # development
 
 drop1(mods$expt_btwn, test = "Chisq") # int is ns
 drop1(update(mods$expt_btwn, ~ . - trt.minT:mate.ishs), test = "Chisq") # ME are ns
+## total survival & dev (ST3)
 
 drop1(mods$expt_all, test = "Chisq") # int is ns
 drop1(update(mods$expt_all, ~ . - trt.minT:mate.ishs), test = "Chisq") # minT is sig
 ```
 
-## sample sizes
+```{r table S3 total surv and dev}
+# survival
+dfs_viz$wide %>%
+    PrepSurvProps() %>%
+    ungroup(year) %>%
+    CalcSurvProps() %>%
+    select(-c("diet", "trt"))
 
-### egg counts
-```{r}
-dfs_viz$eggs_ss %>%
-  select(c(year, trt.minT, trt.mate, 
-           starts_with(c("n.", "avg.", "se.")))) #%>% ResToCsv("egg results")
+# dev time
+dfs_viz$long %>% 
+    PrepAdultSS() %>%
+    ungroup(year) %>%
+    CalcDevSS() %>% 
+    filter(instar %in% c("eclose", "pupa")) %>%
+  select(c("pop", "trt.maxT", "trt.minT", "n", "avg.tt", "se.tt"))
 ```
 
-# # development
+## prop supernumerary (S6)
 
-## (S6) prop sup
-
-### N supernumerary
-
-```{r}
-# dfs_stats$dev_all %>%
-#   # filter(!is.na(jdate.5th)) %>%
-#   # mutate(sup = case_when(is.na(sup) ~ 5,
-#   #                           TRUE ~ sup)) %>%
-#   filter(!is.na(jdate.6th)) %>%
-#   group_by(year, pop, trt, 
-#            ) %>%
-#   mutate(N = n()) %>%
-#   group_by(sup, #is.pup
-#            .add = TRUE, ) %>%
-#   mutate(n = n(),
-#          prop = n/N
-#   ) %>%
-#   select(c(year, pop, trt, sup, N, n, prop)) %>%
-#   distinct()
-# 
-# %>%
-#   pivot_wider(names_from = "sup", names_prefix = "i",
-#               values_from = "prop") %>%
-#   mutate(across(matches("i\\d"), ~ replace_na(.x, 0)))
-
-df <- dfs_stats$dev_all %>%
+```{r fig S7 sup props}
+ps <- list_modify(
+  ps,
+  sup_prop_pop = 
+    dfs_stats$dev_all %>%
     filter(is.pup == 1) %>%
     group_by(across(c(#year, 
       trt, trt.type, pop, trt.minT)),
@@ -1445,9 +1415,8 @@ ps$sup_prop_pop # use this
 #ResToFig("supp/prop_sup")
 ```
 
-### dev time
- 
-(lol this is interesting..)
+## larval dev (S7)
+
 
 ```{r}
 ps <- list_modify(
