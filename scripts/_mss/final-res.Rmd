@@ -60,13 +60,10 @@ ps <- list() # supp plots
     ) +
     geom_line(show.legend = TRUE) +
     geom_point(size = 2,
-               #aes(size = n)
                ) +
     geom_errorbar(aes(ymax = prop.pup + se.pup,
                       ymin = prop.pup - se.pup),
-                  width = 0.25, lty = "solid", show.legend = FALSE) #+
-    #scale_radius(range = c(2,4)) +
-    #ylim(c(0, 1))
+                  width = 0.25, lty = "solid", show.legend = FALSE)
 }
 ```
 
@@ -79,11 +76,7 @@ p <- list_modify(
     ungroup(year) %>%
     CalcSurvProps() %>% 
     .plotfn() +
-    # geom_text(aes(label = n, fontface = "italic"), hjust = -0.5
-    #           ) +
-    labs(#y = "% survived to pupation",
-      title = "Hatching to pupation"
-    )
+    labs(title = "Hatching to pupation")
 )
 
 p$surv_pup
@@ -113,51 +106,13 @@ mods <- list(
   int = glmer(is.pup ~ pop*trt.minT + (1|year),
               family = "binomial", data = dfs_stats$dev_expt),
   add = glmer(is.pup ~ pop + trt.minT + (1|year),
-              family = "binomial", data = dfs_stats$dev_expt),
-  no_pop = glmer(is.pup ~ trt.minT + (1|year),
-                 family = "binomial", data = dfs_stats$dev_expt),
-  no_minT = glmer(is.pup ~ pop + (1|year),
-                  family = "binomial", data = dfs_stats$dev_expt),
-  fixed = glm(is.pup ~ pop*trt.minT + year,
               family = "binomial", data = dfs_stats$dev_expt)
 )
 
-# # # test sig of effs (df, X^2, p) 
-# anova(mods$int, mods$fixed)
- anova(mods$add, mods$int, test = "Chisq") # int: 2, 17.902,***
-
-# anova(mods$no_pop, mods$add) # pop: 1, 42.646, ***
-# anova(mods$no_minT, mods$add) # minT: 2, 78.428, ***
-
-## tldr just do drop1 on the int and add models. (tho they lack the AIC/etc..)
-## see: https://stats.stackexchange.com/questions/193643/likelihood-ratio-vs-score-vs-wald-test-different-p-values-which-to-use
-## these refit the models and do LRT
+# ANOVA
 drop1(mods$int, test = "Chisq") 
 drop1(mods$add, test = "Chisq") 
-# Anova(update(mods$int, 
-#              contrasts = c("contr.sum", "contr.poly")), # should be list of x1 = contr, etc.
-#       type = 3)
-
-## (diff X^2 results from drop1 bc Anova does Wald tests (X^2) and not refitting model after dropping terms)
-## also, cant specify test=F here.
-# Anova(mods$int, type = 2)
-# Anova(mods$add, type = 2)
-
-# get effect sizes
-anova(mods$int)
-MuMIn::r.squaredGLMM(mods$int) # get R^2
-summary(mods$int) 
-mods$int %>% glance()
-  #tidy() %>% write_clip() 
-#%>% ResToCsv("summ/surv-pup") # missing var of rand effs tho
 ```
-
-
-
-
-
-
-
 
 ## survival to eclosion
 
@@ -169,33 +124,26 @@ mods$int %>% glance()
     Plot_Dev() +
     aes(y = prop.ec) +
     geom_point(size = 2,
-               #aes(size = n.pup), alpha = 0.6
                ) +
     geom_line(show.legend = TRUE) +
     geom_errorbar(aes(ymax = prop.ec + se.ec,
                       ymin = prop.ec - se.ec),
-                  width = 0.25, lty = "solid", show.legend = FALSE) #+
-    #ylim(c(0, 1))
+                  width = 0.25, lty = "solid", show.legend = FALSE)
 }
 ```
 
-# TODO include sample size?
 ```{r fig 1 adult survival}
 p <- list_modify(
   p,
   surv_ec = 
     dfs_viz$wide %>%
     filter(is.na(is.LPI),
-           #!is.na(sex) # can keep?
            ) %>%
     PrepSurvProps() %>%
     ungroup(year) %>%
     CalcSurvProps() %>% 
     .plotfn() +
-    labs(#y = "% pupa eclosed",
-         title = "Pupation to eclosion",
-         #size = "N"
-         )
+    labs(title = "Pupation to eclosion")
 )
 
 p$surv_ec
@@ -210,15 +158,8 @@ ps <- list_modify(
     dfs_viz$wide %>%
     CalcSurvProps_def() %>% 
     .plotfn() +
-    #geom_point(aes(size = n.pup), alpha = 0.7) + # better?
-    #geom_point(aes(size = sqrt(n))) +
-    labs(y = "Proportion survival to eclosion",
-         #size = "N"
-         ) +
-    # scale_size_area(max_size = 6,
-    #                 breaks = c(10, 30, 50)) +
+    labs(y = "Proportion survival to eclosion") +
     facet_wrap(~year) 
-  # TODO adjust y-lim if including pt size
 )
 
 ps$surv_ec
@@ -228,44 +169,27 @@ ps$surv_ec
 
 ```{r table 1 ec survival}
 # fit models
+## for singular fits, try fixed (per oberpiller et al 2022 recommendations)
 mods <- list(
   int = glmer(is.ec ~ pop*trt.minT + (1|year),
               family = "binomial", data = dfs_stats$dev_expt),
-  ## singular fits
   add = glmer(is.ec ~ pop + trt.minT + (1|year),
-              family = "binomial", data = dfs_stats$dev_expt),
-  no_minT = glmer(is.ec ~ pop + (1|year),
-              family = "binomial", data = dfs_stats$dev_expt),
-  no_pop = glmer(is.ec ~ trt.minT + (1|year),
-               family = "binomial", data = dfs_stats$dev_expt),
-  ## glm versions
+              family = "binomial", data = dfs_stats$dev_expt), # singular, so try glm
+
   add_F = glm(is.ec ~ pop + trt.minT + year,
-              family = "binomial", data = dfs_stats$dev_expt),
-  add_F2 = glm(is.ec ~ pop + trt.minT,
-              family = "binomial", data = dfs_stats$dev_expt),
-  int_F = glm(is.ec ~ pop*trt.minT,
               family = "binomial", data = dfs_stats$dev_expt)
 )
 
-# # test sig of effs (df, X^2, p)
-anova(mods$int, mods$add) # int: 2, 2.488, 0.2882
-# anova(mods$add,mods$no_minT) # minT: 2, 2.6909, 0.2604
-# anova(mods$add, mods$no_pop) # pop: 1, 12.289, ***
+# examine the additive models
+drop1(mods$add_F, test = "Chisq") # glm has similar results as glmer
 
-drop1(mods$int, test = "Chisq") 
-drop1(mods$add, test = "Chisq")
-drop1(mods$add_F, test = "Chisq") # glm_add similar results to glmer_add
-
-anova(mods$int, mods$int_F, mods$add_F2) 
-# F2 is best, tho they are all similar. just use the glmer LOL
-
-## comparing the additive models
 summary(mods$add)
 summary(mods$add_F) # similar betas to the glmer
+## since not rlly interested in the year and glm/glmers are similar, stick with add_glmer
 
-# get effect sizes
-summary(mods$int) # do on the int (instead add) bc otherwise var is actually 0 lol
-# (bc of singular: https://cran.r-project.org/web/packages/afex/vignettes/afex_mixed_example.html#model-setup)
+# ANOVA
+drop1(mods$int, test = "Chisq") 
+drop1(mods$add, test = "Chisq")
 ```
 
 
@@ -273,7 +197,6 @@ summary(mods$int) # do on the int (instead add) bc otherwise var is actually 0 l
 
 ```{r fig 1 survival}
 p$surv_pup + theme(legend.position = "none",  
-                   #axis.title.x = element_blank()
                    ) + 
   p$surv_ec + theme(axis.title.y = element_blank(),
                     axis.text.y = element_blank(),
@@ -286,15 +209,11 @@ p$surv_pup + theme(legend.position = "none",
   labs(y = "Proportion survival",
        x = p_scales$xlab_minT
        ) &
-  
   theme(plot.title = element_text(hjust = 0.5),
-        #axis.title.x = element_text(hjust = 0.5)
         plot.tag = element_text(face = "bold")
         ) &
   ylim(c(0, 1))
 ```
-
-#ResToFig("dev-surv")
 
 ```{r fig S1 survival}
 (ps$surv_pup + 
@@ -311,12 +230,10 @@ p$surv_pup + theme(legend.position = "none",
            strip.text.x = element_blank())
    ) +
   plot_annotation(tag_levels = "A") +
-  plot_layout(axes = "collect", #guides = "collect"
+  plot_layout(axes = "collect",
               ) &
   theme(plot.tag = element_text(face = "bold")) &
   ylim(c(0, 1))
-
-#ResToFig("supp/dev-surv")
 ```
 
 # (2) mass 
@@ -351,15 +268,7 @@ df <- dfs_viz$long %>%
 ```{r fig 2 pup mass}
 p <- list_modify(
   p,
-  mass_pup = # sexes combined
-    df %>%
-    PrepAdultSS() %>%
-    ungroup(year) %>%
-    CalcDevSS() %>%
-    .plotfn() +
-    labs(title = "Pupa"),
-  
-  mass_pupsex = # sexes parsed
+  mass_pupsex = 
     df %>%
     PrepAdultSS() %>%
     group_by(sex, .add = TRUE) %>%
@@ -370,8 +279,7 @@ p <- list_modify(
     labs(title = "Pupa") 
 )
 
-p$mass_pup
-p$mass_pupsex # use this, per stats
+p$mass_pupsex 
 ```
 
 ### supp
@@ -379,72 +287,19 @@ p$mass_pupsex # use this, per stats
 ```{r fig S2 pup mass}
 ps <- list_modify(
   ps,
-  # sexes combined
-  mass_pup =
-    df %>%
-    PrepAdultSS() %>%
-    ungroup(starts_with("trt")) %>% 
-    group_by(trt, trt.type, trt.minT, .add = TRUE) %>%
-    CalcDevSS() %>% #View()
-    .plotfn() +
-    facet_wrap(~ year) +
-    ylab("Pupal mass (g)"),
-  
-  # sexes parsed (use this one)
   mass_pupsex =
   df %>%
     PrepAdultSS() %>%
     ungroup(starts_with("trt")) %>% 
     group_by(trt, trt.type, trt.minT, sex, .add = TRUE) %>% 
-    #filter(trt != 260) %>%
     CalcDevSS() %>% 
     .plotfn() +
     facet_grid(sex ~ year, labeller = labeller(sex = c(p_scales$facs_sex)),
-               #scales = "free"
                ) +
-    ylab("Pupal mass (g)"),
-  
-  # sexes parsed (alt) 
-  # TODO move to EDA?
-  mass_pupsex2 =
-    df %>%
-    PrepAdultSS() %>%
-    ungroup(starts_with("trt")) %>% 
-    group_by(trt, trt.type, trt.minT, sex, .add = TRUE) %>% 
-    CalcDevSS() %>%  
-    #filter(trt != 260) %>%
-    arrange(desc(trt)) %>%
-    ggplot(aes(shape = interaction(pop, sex), lty = interaction(pop, sex),
-               y = avg.mass, x = trt.minT,col = trt.type,
-               group = interaction(pop, sex, trt.type)
-               )
-           ) +
-    geom_point(position = position_dodge(width = 0.75),
-               size = 2) +
-    geom_errorbar(aes(ymax = avg.mass + se.mass,
-                      ymin = avg.mass - se.mass),
-                  width = 1, lty = "solid", show.legend = FALSE,
-                  position = position_dodge(width = 0.75)
-                  ) +
-    geom_line(position = position_dodge(width = 0.75)) +
-    facet_grid(~year) +
-    scale_shape_manual(values = c("lab.f" = 16, "lab.m" = 1, "field.f" = 17, "field.m" = 2),
-                       labels = c("lab.f" = "lab female", "lab.m" = "lab male", 
-                                  "field.f" = "field female", "field.m" = "field male"),
-                       breaks = c("lab.f", "lab.m", "field.f", "field.m")
-                       ) +
-    scale_linetype_manual(values = c("lab.f" = 1, "lab.m" = 6, "field.f" = 5, "field.m" = 3),
-                       labels = c("lab.f" = "lab female", "lab.m" = "lab male", 
-                                  "field.f" = "field female", "field.m" = "field male"),
-                       breaks = c("lab.f", "lab.m", "field.f", "field.m")
-                       ) +
-    ylab("Pupal mass (g)") +
-    theme_bw()
+    ylab("Pupal mass (g)")
 )
 
-ps$mass_pup
 ps$mass_pupsex
-ps$mass_pupsex2
 ```
 
 
@@ -456,50 +311,11 @@ df <- dfs_stats$dev_expt %>% filter(!is.na(sex))
 
 mods <- list(
   int = lmer(mass.pupa ~ pop*trt.minT + sex + (1|year),
-             data = df),
-  int2 = lmer(mass.pupa ~ pop*trt.minT + (1|year),
              data = df)
 )
 
-## include sex? -- yes
-## (variations of tests...)
-#anova(mods$int2, mods$int) # sex: 1, 6.3869, *
-drop1(mods$int, scope = c("sex")) # keep sex
-# drop1(mods$int, scope = c("sex"), ddf = "lme4", test = "Chisq")
-# drop1(mods$int, scope = c("sex", "pop:trt.minT"), test = "Chisq")
-
-# fit full and depleted models
-mods <- list_modify(
-  mods,
-  add = lmer(mass.pupa ~ pop + trt.minT + sex + (1|year),
-             data = df),
-  no_minT = lmer(mass.pupa ~ pop + sex + (1|year),
-             data = df),
-  no_pop = lmer(mass.pupa ~ trt.minT + sex + (1|year),
-             data = df)
-  # no_sex mod is just the above comparison
-)
-
-# # test sig of effs (df, X^2, p)
-# anova(mods$int, mods$add) %>% write_clip() # int: 2, 8.4835, *
-# drop1(mods$int, scope = c("pop:trt.minT"), test = "Chisq")
-# drop1(mods$int, scope = c("pop:trt.minT"), ddf = "lme4", test = "Chisq")
-# 
-# anova(mods$add, mods$no_pop) # pop: 1, 126.32, ***
- anova(mods$add,mods$no_minT, test = "F") # minT: 2, 36.642, ***
-# drop1(mods$add, scope = c("pop", "trt.minT", "sex"), test = "Chisq")
-# drop1(mods$add, scope = c("pop", "trt.minT", "sex"), ddf = "lme4", test = "Chisq")
-
-# drop1(mods$int, scope = c("pop:trt.minT")) 
-# drop1(mods$add)
- drop1(lm(mass.pupa ~ pop*trt.minT + sex + year, data = df), 
-       scope = ~ .)
-# jk just use anova.lmerModLmerTest
-anova(mods$int, type = 2) # F test
-#Anova(mods$int, type = 2) # Wald X^2
-
-# get effect sizes
-summary(mods$int)
+# ANOVA
+anova(mods$int, type = 2)
 ```
 
 
@@ -517,14 +333,6 @@ df <- dfs_viz$long %>%
 ```{r fig 2 eclosion mass}
 p <- list_modify(
   p,
-  mass_ec = # sexes combined
-    df %>%
-    PrepAdultSS() %>%
-    ungroup(year) %>%
-    CalcDevSS() %>%
-    .plotfn() +
-    labs(title = "Adult"),
-  
   mass_ecsex = # sexes parsed
     df %>%
     PrepAdultSS() %>%
@@ -536,7 +344,6 @@ p <- list_modify(
     labs(title = "Adult")
 )
 
-p$mass_ec
 p$mass_ecsex
 ```
 
@@ -545,37 +352,18 @@ p$mass_ecsex
 ```{r fig S2 eclosion mass}
 ps <- list_modify(
   ps,
-  # sexes combined
-  mass_ec =
-    df %>%
-    #filter(trt.type == "expt") %>%
-    PrepAdultSS() %>%
-    ungroup(starts_with("trt")) %>% 
-    group_by(trt, trt.type, trt.minT, .add = TRUE) %>%
-    CalcDevSS() %>%
-    .plotfn() +
-    #geom_point(aes(size = n)) +
-    facet_wrap(~ year) +
-    ylab("Adult mass (g)"),
-  
-  # sexes parsed 
   mass_ecsex =
     df %>%
-    #filter(trt.type == "expt") %>%
     PrepAdultSS() %>%
     ungroup(starts_with("trt")) %>% 
     group_by(trt, trt.type, trt.minT, sex, .add = TRUE) %>%
-    #filter(trt != 260) %>%
     CalcDevSS() %>%
     .plotfn() +
-    #geom_point(aes(size = n)) +
     facet_grid(sex ~ year, labeller = labeller(sex = c(p_scales$facs_sex)),
-               #scales = "free"
                ) +
     ylab("Adult mass (g)")
 )
 
-ps$mass_ec
 ps$mass_ecsex
 ```
 
@@ -587,49 +375,20 @@ df <- dfs_stats$dev_expt %>% filter(!is.na(sex))
 
 mods <- list(
   int = lmer(mass.eclose ~ pop*trt.minT + sex + (1|year),
-             data = df),
-  int2 = lmer(mass.eclose ~ pop*trt.minT + (1|year),
              data = df)
 )
 
-## include sex? -- yes
-#anova(mods$int2, mods$int) # sex: 1, 27.7, ***
-drop1(mods$int, scope = "sex") #yes
-
-# fit full and depleted models
-mods <- list_modify(
-  mods,
-  add = lmer(mass.eclose ~ pop + trt.minT + sex + (1|year),
-             data = df),
-  no_minT = lmer(mass.eclose ~ pop + sex + (1|year),
-             data = df),
-  no_pop = lmer(mass.eclose ~ trt.minT + sex + (1|year),
-             data = df)
-  # no_sex mod is just the above comparison
-)
-
-# # test sig of effs (df, X^2, p)
-# anova(mods$int, mods$add) # int: 2, 10.683, **
-# anova(mods$add, mods$no_pop) # pop: 1, 40.148, ***
-# anova(mods$add,mods$no_minT) # minT: 2, 7.6602, *
-
-# drop1(mods$int, scope = "pop:trt.minT")
-# drop1(mods$add)
+# ANOVA
 anova(mods$int, type = 2) 
-
-# get effect sizes
-summary(mods$int)
 ```
 
 ## collated figs (2, S2)
-
-# drop lefthand legend bc simultaneous collecting of axes+guides doesnt work: https://github.com/thomasp85/patchwork/issues/359#event-14027123432
 
 ```{r fig 2 mass}
 p$mass_pupsex + theme(legend.position = "none") +
   p$mass_ecsex +
   plot_annotation(tag_levels = "A") +
-  plot_layout(axes = "collect", #guides = "collect"
+  plot_layout(axes = "collect", 
               widths = c(0.9, 1)) &
   labs(x = p_scales$xlab_minT) &
   theme(plot.title = element_text(hjust = 0.5),
@@ -649,7 +408,7 @@ p$mass_pupsex + theme(legend.position = "none") +
            strip.text.x = element_blank()) +
      guides(col = "none", lty = "none", shape = "none"))  +
    plot_annotation(tag_levels = "A") +
-  plot_layout(axes = "collect", #guides = "collect"
+  plot_layout(axes = "collect", 
               ) &
   theme(plot.tag = element_text(face = "bold"))
 ```
@@ -709,39 +468,20 @@ ps$time_pup
 
 ### stats
 
-# fit full and depleted models
 ```{r table 3 pup time}
+# fit models
 mods <- list(
   int = lmer(tt.pupa ~ pop*trt.minT + (1|year),
-             data = dfs_stats$dev_expt),
-  add = lmer(tt.pupa ~ pop + trt.minT + (1|year),
-             data = dfs_stats$dev_expt),
-  no_minT = lmer(tt.pupa ~ pop + (1|year),
-             data = dfs_stats$dev_expt),
-  no_pop = lmer(tt.pupa ~ trt.minT + (1|year),
              data = dfs_stats$dev_expt)
 )
 
-# # test sig of effs (df, X^2, p)
-# anova(mods$int, mods$add) # int: 2, 2.6775, 0.2622
-# anova(mods$add, mods$no_pop) # pop: 1, 22.863, ***
-# anova(mods$add,mods$no_minT) # minT: 2, 133.33, ***
-
-# drop1(mods$int) # int is ns
-# drop1(mods$add) 
+# ANOVA
 anova(mods$int, type = 2)
-
-# get effect sizes 
-# TODO: revist. they have diff results
-summary(mods$int)
-summary(mods$add)
 ```
 
 ## time to eclosion
 
 ### main
-
-outliers are only in the ctrl trt so just ignore ig
 
 ```{r fig 3 pup duration}
 p <- list_modify(
@@ -749,16 +489,11 @@ p <- list_modify(
   time_ec = 
     dfs_viz$long %>%
     filter(instar == "eclose",
-           #tt < 45
-           #tt <= 50
            ) %>%
     PrepAdultSS() %>%
     ungroup(year) %>%
     CalcDevSS() %>% 
-    # mutate(avg.tt = avg.tt - 15,
-    #        se.tt = se.tt - 15) %>%
     .plotfn() +
-    #geom_point(aes(size = n)) +
     labs(title = "Pupation to eclosion",
          )
 )
@@ -774,11 +509,9 @@ ps <- list_modify(
   time_ec = 
     dfs_viz$long %>%
     filter(instar == "eclose",
-           #tt < 45
     ) %>%
     CalcDevSS_ad() %>%
     .plotfn() +
-    #geom_point(aes(size = n), alpha = 0.6) +
     facet_wrap(~ year) +
     labs(y = "Pupal duration (days)")
 )
@@ -787,39 +520,15 @@ ps$time_ec
 ```
 
 ### stats
-# fit full and depleted models
 ```{r fig 3 ec time}
+# fit models
 mods <- list(
   int = lmer(tt.eclose ~ pop*trt.minT + (1|year),
-             data = dfs_stats$dev_expt),
-  add = lmer(tt.eclose ~ pop + trt.minT + (1|year),
-             data = dfs_stats$dev_expt),
-  no_minT = lmer(tt.eclose ~ pop + (1|year),
-             data = dfs_stats$dev_expt),
-  no_pop = lmer(tt.eclose ~ trt.minT + (1|year),
              data = dfs_stats$dev_expt)
 )
 
-# # test sig of effs (df, X^2, p)
-# Anova(mods$int, test.statistic="Chisq")
-# Anova(mods$int, test.statistic="F")
-# drop1(mods$int, ddf = "Kenward-Roger")
-# drop1(mods$int)
-# 
-# anova(mods$int, mods$add) # int: 2, 3.3228, 0.1899
-# anova(mods$add, mods$no_pop) # pop: 1, 0.8621, 0.3532
-# anova(mods$add,mods$no_minT) # minT: 2, 41.554, ***
-
-# drop1(mods$int) # ns
-# drop1(mods$add)
+# ANOVA
 anova(mods$int, type = 2) 
-
-
-# get effect sizes 
-# TODO: revist. results are same but idk which to use
-# see: https://stats.stackexchange.com/questions/469329/intercept-significant-in-glmer-and-lmer#469354
-summary(mods$int)
-summary(mods$add)
 ```
 
 
@@ -846,19 +555,14 @@ p$time_pup+ p$time_ec +
            strip.text.x = element_blank()) +
      guides(col = "none", lty = "none", shape = "none"))  +
   plot_annotation(tag_levels = "A") +
-  plot_layout(axes = "collect", #guides = "collect"
+  plot_layout(axes = "collect", 
               ) &
   theme(plot.tag = element_text(face = "bold"))
 ```
 
 
 # (4) lifespan
-
-- comments on EDAs:
-  - mating status matters, so only use mated bugs.
-  - doesnt seem to be affected if you're a colony bug.
-  - effect of fridge: not signif if yrs are consolidated for mated bugs only. if yrs are parsed, signif in 2025 only but probably bc of N.
-  - effect of sex: only matters for expt, mated bugs (if yrs are consolidated)
+  
 ## lifespan
 
 ### main
@@ -869,8 +573,7 @@ dfs_viz$long %>%
          instar == "long",
          if.mated == 1, 
          year != 2024) %>%
-  #group_by(across(sex)) %>% # dont group by sex, per stats
-  CalcDevSS_ad() %>% #View()
+  CalcDevSS_ad() %>% 
   Plot_Dev() +
   aes(y = avg.tt) +
   geom_point(aes(size = n),
@@ -879,7 +582,6 @@ dfs_viz$long %>%
   geom_errorbar(aes(ymax = avg.tt + se.tt,
                     ymin = avg.tt - se.tt),
                 width = 0.25, lty = "solid", show.legend = FALSE) +
-  #facet_grid(sex~year, labeller = labeller(sex = c(p_scales$facs_sex))) +
   facet_wrap(~ year) +
   ylim(c(2, 15)) +
   labs(y = "Lifespan (days)",
@@ -890,35 +592,6 @@ dfs_viz$long %>%
 
 ### stats
 
-dropping fridge
-
-```{r}
-# fridge effect
-df <- dfs_stats$dev_expt %>%
-  filter(if.mated == 1)
-
-mods <- list(
-  all23 = lm(tt.long ~ pop*trt.minT + if.fridge, 
-             data = df %>% filter(year == 2023)),
-  nof23 = lm(tt.long ~ pop*trt.minT, 
-             data = df %>% filter(year == 2023,
-                                  if.fridge == 0)),
-  all25 = lm(tt.long ~ pop*trt.minT + if.fridge, 
-             data = df %>% filter(year == 2025)),
-  nof25 = lm(tt.long ~ pop*trt.minT, 
-             data = df %>% filter(year == 2025,
-                                  if.fridge == 0))
-)
-
-Anova(mods$all23, type = 2)
-Anova(mods$nof23, type = 2)
-## doesnt matter for 2023 as much
-
-Anova(mods$all25, type = 2)
-Anova(mods$nof25, type = 2)
-## matters in 2025 but results are still similar if fridge is dropped
-```
-
 ```{r table 4 2023 longevity}
 # 2023
 mods <- lm(tt.long ~ pop*trt.minT, 
@@ -926,7 +599,6 @@ mods <- lm(tt.long ~ pop*trt.minT,
                                                  if.mated == 1,
                                                  if.fridge == 0))
 
-# nothing is sig
 drop1(mods, scope = ~ ., test = "F")
 ```
 
@@ -937,12 +609,7 @@ mods <- lm(tt.long ~ pop*trt.minT,
                                                  if.mated == 1,
                                                  if.fridge == 0))
 
-# not sure why this isnt the same... cuz drop1 doesnt refit?
-anova(update(mods, ~ . - pop:trt.minT),
-      update(mods, ~ trt.minT), test = "F")
-
 drop1(mods, scope = ~ ., test = "F")
-# trt is sig
 ```
 
 # ## supplemental
@@ -967,12 +634,6 @@ dfs_viz$wide %>%
             ec_m = sum(is.ec == 1 & sex == "m" & !is.na(jdate.eclose), na.rm = TRUE),
             ec_f = sum(is.ec == 1 & sex == "f" & !is.na(jdate.eclose), na.rm = TRUE),
             ec_dia = sum(is.ec == 1 & is.na(jdate.eclose), na.rm = TRUE), #inaccurate diapausers (i.e. no mass/date)
-
-# checks for LPIs/diapausers
-# dfs_viz$wide %>% filter(#is.na(jdate.pupa) | is.na(jdate.LPI) |
-#                           is.ec == 1 & is.na(jdate.eclose)) %>% View()
-# dfs_viz$wide %>% filter(year == 2024 & is.pup >=1 & pop == "field" & trt %in% c("260", "419")) %>% View() 
-#dfs_viz$wide %>% filter(is.ec == 1 & (is.na(jdate.eclose)|is.na(mass.eclose))) %>% View()
             ) 
 ``` 
 
@@ -1022,82 +683,6 @@ dfs_viz$eggs_n %>%
 
 ## eggs hatched (S5)
 
-
-### stats
-
-```{r stats eggs laid 2023}
-# 2023
-df <- dfs_stats$eggs %>%
-  filter(year == 2023)
-
-mods <- list(
-  all_win = glmer(n.coll ~ trt.type + (1|cage), offset = log(n.f),
-                  family = "poisson", data = df %>% filter(mate.type == "within")),
-  expt_win = glmer(n.coll ~ trt.minT + (1|cage), offset = log(n.f),
-                   family = "poisson", data = df %>% filter(mate.type == "within" & trt.type == "expt")),
-  
-  # does not converge if int
-  all = glmer(n.coll ~ trt.minT * mate.ishs + (1|cage), offset = log(n.f),
-              family = "poisson", data = df),
-  all2 = glmer(n.coll ~ trt.minT + mate.ishs + (1|cage), offset = log(n.f),
-              family = "poisson", data = df),
-  expt_btwn = glmer(n.coll ~ trt.minT*mate.ishs + (1|cage), offset = log(n.f),
-                    family = "poisson", data = df %>% filter(mate.type == "between")),
-  expt_all = glmer(n.coll ~ trt.minT * mate.ishs + (1|cage), offset = log(n.f),
-                   family = "poisson", data = df %>% filter(trt.type == "expt"))
-)
-
-# trt effects
-drop1(mods$all_win, test = "Chisq") # no diff btwn ctrl/hs LOLOL
-drop1(mods$expt_win, test = "Chisq") # no diff btwn hs groups
-
-# sex effects
-#drop1(mods$all, test = "Chisq") # int is ns
-drop1(update(mods$all, ~ . - trt.minT:mate.ishs), test = "Chisq") # no eff of minT or if m/f/both/none
-drop1(mods$all2, test = "Chisq")
-
-#drop1(mods$expt_btwn, test = "Chisq") # negligible int
-drop1(update(mods$expt_btwn, ~ . - trt.minT:mate.ishs), test = "Chisq") # no main effects
-
-#drop1(mods$expt_all, test = "Chisq") # interaction is ns
-drop1(update(mods$expt_all, ~ . - trt.minT:mate.ishs), test = "Chisq") # no effect of minT or hs!
-```
-
-```{r stats eggs laid 2025}
-# 2025
-df <- dfs_stats$eggs %>%
-  filter(year == 2025)
-
-mods <- list(
-  all_win = glmer(n.coll ~ trt.type + (1|cage), offset = log(n.f),
-                  family = "poisson", data = df %>% filter(mate.type == "within")),
-  expt_win = glmer(n.coll ~ trt.minT + (1|cage), offset = log(n.f),
-                   family = "poisson", data = df %>% filter(mate.type == "within" & trt.type == "expt")),
-  
-  all = glmer(n.coll ~ trt.minT*mate.ishs + (1|cage), offset = log(n.f),
-              family = "poisson", data = df), # feels kinda wrong lol
-  expt_btwn = glmer(n.coll ~ trt.minT * mate.ishs + (1|cage), offset = log(n.f),
-                    family = "poisson", data = df %>% filter(mate.type == "between")),
-  expt_all = glmer(n.coll ~ trt.minT * mate.ishs + (1|cage), offset = log(n.f),
-                   family = "poisson", data = df %>% filter(trt.type == "expt"))
-)
-
-# trt effects
-drop1(mods$all_win, test = "Chisq") # no diff btwn ctrl/hs
-drop1(mods$expt_win, test = "Chisq") # no diff btwn hs groups
-
-# sex effects
-drop1(mods$all, test = "Chisq") # int is ns
-drop1(update(mods$all, ~ . - trt.minT:mate.ishs), test = "Chisq") # ME are ns
-
-#drop1(mods$expt_btwn, test = "Chisq") # int is ns
-drop1(update(mods$expt_btwn, ~ . - trt.minT:mate.ishs), test = "Chisq") # sex is barely sig
-
-#drop1(mods$expt_all, test = "Chisq") # interaction is ns
-drop1(update(mods$expt_all, ~ . - trt.minT:mate.ishs), test = "Chisq") # no effect of minT or hs!
-```
-
-
 ```{r fig S5 eggs hatched}
 dfs_viz$eggs_n %>% 
   Plot_Fit() +
@@ -1111,86 +696,13 @@ dfs_viz$eggs_n %>%
   scale_radius(range = c(1, 6)) +
   labs(y = "Percent eggs hatched",
        size = "ln[total eggs collected]",
-
-### stats
-```{r eggs hatched 2023}
-# 2023
-df <- dfs_stats$eggs %>%
-  filter(year == 2023) %>%
-  mutate(n.fail = n.coll - n.hatch) # otherwise breaks performance()
-
-# for mods that threw singular with cage, switched to fixed (per oberpiller et al 2022 recommendations)
-mods <- list(
-  all_win = glmer(cbind(n.hatch, n.fail) ~ trt.type + (1|cage),
-                  family = "binomial", data = df %>% filter(mate.type == "within")),
-  # singular w cage, switch to fixed
-  expt_win = glm(cbind(n.hatch, n.fail) ~ trt.minT,
-                   family = "binomial", data = df %>% filter(mate.type == "within" & trt.type == "expt")), 
-  
-  # check_model() does not like these
-  all = glm(cbind(n.hatch, n.fail) ~ trt.minT + mate.ishs, # still singular but bc of 426 having 0's
-              family = "binomial", data = df),
-  expt_btwn = glm(cbind(n.hatch, n.fail) ~ trt.minT,
-                    family = "binomial", data = df %>% filter(mate.type == "between")),
-  expt_all = glm(cbind(n.hatch, n.fail) ~ trt.minT * mate.ishs,
-                   family = "binomial", data = df %>% filter(trt.type == "expt"))
-)
-
-
-
-# trt effects
-drop1(mods$all_win, test = "Chisq") # no diff btwn ctrl/hs 
-drop1(mods$expt_win, test = "Chisq") # tho minT is sig?
-summary(mods$expt_win)
-
-# sex effects
-drop1(mods$all, test = "Chisq") # minT and sex are sig
-
-drop1(mods$expt_btwn, test = "Chisq") # minT is sig
-
-drop1(mods$expt_all, test = "Chisq") # interaction is sig
-drop1(update(mods$expt_all, ~ . - trt.minT:mate.ishs), test = "Chisq") # and main effects
+       )
 ```
 
-```{r eggs hatched 2025}
-# 2025
-df <- dfs_stats$eggs %>%
-  filter(year == 2025) %>%
-  mutate(n.fail = n.coll - n.hatch) # otherwise breaks performance()
 
-mods <- list(
-  all_win = glmer(cbind(n.hatch, n.fail) ~ trt.type + (1|cage),
-                  family = "binomial", data = df %>% filter(mate.type == "within")),
-  expt_win = glm(cbind(n.hatch, n.fail) ~ trt.minT,
-                   family = "binomial", data = df %>% filter(mate.type == "within" & trt.type == "expt")), 
-  
-  all = glmer(cbind(n.hatch, n.fail) ~ trt.minT + mate.ishs + (1|cage),
-              family = "binomial", data = df),
-  # converges
-  expt_btwn = glmer(cbind(n.hatch, n.fail) ~ trt.minT*mate.ishs + (1|cage),
-                    family = "binomial", data = df %>% filter(mate.type == "between")),
-  expt_btwn2 = glmer(cbind(n.hatch, n.fail) ~ mate.ishs + (1|cage),
-                    family = "binomial", data = df %>% filter(mate.type == "between")),
-  # converges
-  expt_all = glmer(cbind(n.hatch, n.fail) ~ trt.minT * mate.ishs + (1|cage),
-                   family = "binomial", data = df %>% filter(trt.type == "expt"))
-)
-
-# trt effects
-drop1(mods$all_win, test = "Chisq") # no diff btwn ctrl/hs 
-drop1(mods$expt_win, test = "Chisq") # tho minT is sig?
-
-# sex effects
-drop1(mods$all, test = "Chisq") # minT is sig
 # # development
 
-drop1(mods$expt_btwn, test = "Chisq") # int is ns
-drop1(update(mods$expt_btwn, ~ . - trt.minT:mate.ishs), test = "Chisq") # ME are ns
 ## total survival & dev (ST3)
-
-drop1(mods$expt_all, test = "Chisq") # int is ns
-drop1(update(mods$expt_all, ~ . - trt.minT:mate.ishs), test = "Chisq") # minT is sig
-```
 
 ```{r table S3 total surv and dev}
 # survival

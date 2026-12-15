@@ -7,11 +7,6 @@
 ## load math fns
 source(here("scripts/wrangle/utils.R"))
 
-## TODO lowkey just make better names lol (esp for the "default" fns)
-## TODO move ToLong() in here?
-##      also make a "toLongSS" fn or sth to pivot all the responses lol so can just do avg + se, avg - se
-
-
 # pivoting ----------------------------------------------------------------
 
 # see wrangle/utils for SSToLong
@@ -36,17 +31,13 @@ PrepLarvalSS <- function(long_df){
   long_df %>%
     filter(pop != "col",
            !instar %in% c("eclose", "long"
-                          #"exit", # NOTE breaks groups. too many unique exit dates
-                          #"fridge", # NOTE omit for now. not that useful
            )) %>%
     group_by(across(c(year, pop, diet, starts_with("trt"), instar)), .add = TRUE) # default groupings
 }
 
 PrepAdultSS <- function(long_df){
   long_df %>%
-    # optionally remove colony bugs later (bc longevity)
     filter(instar %in% c("pupa", "eclose", "long"
-                         #"fridge"
     )) %>%
     group_by(across(c(year, pop, diet, starts_with("trt"), instar)), .add = TRUE) %>%
     mutate(mass = mass/1000) # mass in g

@@ -26,7 +26,6 @@ CalcTentCounts <- function(raw_df){
     summarise(
       n.f = sum(f.added),
       n.m = sum(m.added),
-      #n.viable = sum(eggs.fert), # (dont need until counting fert eggs properly addressed)
       n.coll = sum(eggs.coll),
       n.coll.perf = n.coll/n.f,
       sqrt.coll.perf = sqrt(n.coll.perf),
@@ -36,7 +35,6 @@ CalcTentCounts <- function(raw_df){
       sqrt.hatch.perf = sqrt(n.hatch.perf),
       p.hatch.perc = n.hatch/n.coll
     ) %>%
-    #filter(mate.type == "within", mate.pop == "lab", mate.trt == 426) %>% View()
     ungroup()
 }
 
@@ -49,12 +47,6 @@ CalcTentCounts <- function(raw_df){
 CalcTentSS <- function(grpd_df){
   
   grpd_df %>%
-    # # troubleshooting: should get 27 rows (w/ yr)
-    # dfs_tidy$tents %>%
-    # CalcTentCounts() %>% #View() # metrics at individ cage level
-    # group_by(across(c("year", starts_with(c("mate", "trt"))))) %>%
-    
-    #group_by(across(starts_with(c("mate", "trt")))) %>%
     summarise(
       # grand totals
       n.cages.total = n(),
@@ -63,7 +55,6 @@ CalcTentSS <- function(grpd_df){
       n.total.hatch = sum(n.hatch),
       
       # eggs collected
-      ## these look rly bad compared to the daily level LOL
       avg.coll.total = mean(n.coll, na.rm = TRUE),
       se.coll.total = se(n.coll),
       avg.coll.perf = mean(n.coll.perf, na.rm = TRUE),
@@ -77,25 +68,17 @@ CalcTentSS <- function(grpd_df){
       # eggs hatched (overall count)
       avg.hatch = mean(n.hatch),
       se.hatch = se(n.hatch),
-      # (doesnt rly make sense to have count per f?)
       
       # eggs hatched (props)
-      #p.hatch.perc = n.hatch/n.coll,
-      ## do earlier -- will get dups from prop.hatch per tent if not sum()'d beforehand
       ## per cage for each trt group (sample mean)
-      avg.p.hatch.perc = mean(p.hatch.perc, na.rm = TRUE), # does this mess up the n.cages lol
+      avg.p.hatch.perc = mean(p.hatch.perc, na.rm = TRUE), 
       se.p.hatch.perc = seprop(avg.p.hatch.perc, n.cages.total),
       ## per trt group (population mean)
       avg.p.hatch.pop = n.total.hatch/n.total.coll,
       se.p.hatch.pop = seprop(avg.p.hatch.pop, n.total.coll),
-      
-      # until n.viable is handled properly, n.coll = n.viable
-      # p.hatch = sum(n.hatch)/sum(n.viable), 
-      # se.hatch = seprop(p.hatch, sum(n.viable))
     ) %>% 
-    #filter(mate.type == "within", mate.pop == "lab", mate.trt == 426) %>%
     mutate(across(.cols = everything(), 
-                  ~ replace(.x, is.nan(.x), NA))) %>% #View()
+                  ~ replace(.x, is.nan(.x), NA))) %>% 
     ungroup()
 }
 

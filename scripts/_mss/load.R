@@ -18,7 +18,6 @@ library(patchwork) # plot_layout
 library(lme4) # lmer, glmer
 library(lmerTest) # overload lme4::lmer to get p-vals on fixed effs 
   ## drop1/anova(type=2) for lmms
-library(car) # type II, III ANOVAs
 
 
 conflicted::conflicts_prefer(
@@ -80,7 +79,6 @@ dfs_viz <- list(
 # stats dfs: subset into ctrl+ntw bugs and just ntw bugs (omit col bugs)
 ## focus on pop, minT
 dfs_stats <- list(
-  # TODO maybe include just a ctrl bug subset...
   dev_all = dfs_tidy$wide,
   dev_expt = dfs_tidy$wide %>% filter(trt != 260)
 ) %>%
@@ -118,10 +116,6 @@ dfs_viz <- list_modify(
     filter(trt.pop != "col", # drop colony-only tents
            mate.pop != "field", mate.type != "virgin" # drop field, 2024 stuff, unmated tents
     ) %>% 
-    # remove colony-mating stuff
-    ## (not that relevant if all bugs are lab)
-    # mutate(mate.pop = case_when(mate.pop == "col" ~ "lab",
-    #                             TRUE ~ as.character(mate.pop))) %>%
     select(-c(mate.col, trt.pop, mate.pop)) %>%
     CalcTentCounts()
 )
