@@ -15,7 +15,16 @@ source(here("scripts/wrangle/utils.R"))
 # pivoting ----------------------------------------------------------------
 
 # see wrangle/utils for SSToLong
-# see dev data loading for DevToLong
+DevToLong <- function(wide_df){
+  wide_df %>%
+    pivot_longer(cols = starts_with(c("jdate", "mass", "tt")),
+                 names_to = c(".value", "instar"),
+                 values_drop_na = TRUE,
+                 names_pattern = ("([a-z]*\\d*)\\.(\\d*[a-z]*)")) %>%
+    
+    # drop longevity durations for short-lived eclosed bugs/culled on eclosion
+    filter(!(instar == "long" & tt == 0))
+}
 
 
 # dev calcs -----------------------------------------------------------------
@@ -104,50 +113,3 @@ CalcSurvProps_def <- function(wide_df){
     CalcSurvProps()
 }
 
-
-## supernumerary proportions (same as PrepSurvProps?)
-PrepSupProps <- function(wide_df){
-  wide_df %>%
-    filter(!is.na(is.pup), # drop culled
-           pop != "col") %>% 
-    # TODO add group by sup so that math is less work below LOL?
-    group_by(across(c(year, pop, diet, starts_with("trt"))), .add = TRUE) 
-}
-
-CalcSupProps <- function(wide_df){
-  wide_df %>%
-    summarise(N = n(),
-              surv_tot = sum(is.pup >= 1),
-              surv_0th = sum(is.pup >= 1 & is.na(sup)),
-              surv_6th = sum(is.pup >= 1 & sup == 6, na.rm = TRUE),
-              surv_7th = sum(is.pup >= 1 & sup == 7, na.rm = TRUE),
-              surv_8th = sum(is.pup >= 1 & sup == 8, na.rm = TRUE),
-              died_tot = sum(is.pup == 0),
-              died_0th = sum(is.pup == 0 & is.na(sup)),
-              died_6th = sum(is.pup == 0 & sup == 6, na.rm = TRUE),
-              died_7th = sum(is.pup == 0 & sup == 7, na.rm = TRUE),
-              died_8th = sum(is.pup == 0 & sup == 8, na.rm = TRUE),
-    ) %>%
-    pivot_longer(cols = starts_with(c("surv", "died")),
-                 names_to = c("status", ".value"),
-                 names_sep = "_") %>%
-    mutate(not = N - tot,
-           across(c("not", "0th", "6th", "7th", "8th"), ~ ./N,
-                  .names = "p_{.col}")) %>%
-    rename_with(~ paste0("n_", .x), matches("^(not)|^(\\dth)")) %>%
-    pivot_longer(cols = starts_with(c("n_", "p_")),
-                 names_to = c(".value", "sup"), names_sep = "_") %>%
-    mutate(sup = gsub(sup, pattern = "th", replacement = ""),
-           sup = case_when(sup == "not" & status == "surv" ~ "died",
-                           sup == "not" & status == "died" ~ "survived",
-                           TRUE ~ as.character(sup))
-    ) %>%
-    ungroup()
-}
-
-# combined fn
-CalcSupProps_def <- function(wide_df){
-  wide_df %>%
-    PrepSupProps() %>%
-    CalcSupProps()
-}

@@ -77,7 +77,7 @@ p <- list_modify(
     dfs_viz$wide %>%
     PrepSurvProps() %>%
     ungroup(year) %>%
-    CalcSurvProps() %>% #ResToCsv("dev/ss/surv")
+    CalcSurvProps() %>% 
     .plotfn() +
     # geom_text(aes(label = n, fontface = "italic"), hjust = -0.5
     #           ) +
@@ -96,7 +96,7 @@ ps <- list_modify(
   ps,
   surv_pup =
     dfs_viz$wide %>%
-    CalcSurvProps_def() %>% #ResToCsv("dev/ss/surv-supp")
+    CalcSurvProps_def() %>%
     .plotfn() +
     labs(y = "Proportion survival to pupation") +
     facet_wrap(~year)
@@ -364,7 +364,7 @@ p <- list_modify(
     PrepAdultSS() %>%
     group_by(sex, .add = TRUE) %>%
     ungroup(year) %>%
-    CalcDevSS() %>% #ResToCsv("dev/ss/mass-pup-sex")
+    CalcDevSS() %>% 
     .plotfn() +
     facet_wrap(~ sex, labeller = as_labeller(p_scales$facs_sex)) +
     labs(title = "Pupa") 
@@ -396,8 +396,8 @@ ps <- list_modify(
     PrepAdultSS() %>%
     ungroup(starts_with("trt")) %>% 
     group_by(trt, trt.type, trt.minT, sex, .add = TRUE) %>% 
-    CalcDevSS() %>% #ResToCsv("dev/ss/mass-pup-sex-supp") 
     #filter(trt != 260) %>%
+    CalcDevSS() %>% 
     .plotfn() +
     facet_grid(sex ~ year, labeller = labeller(sex = c(p_scales$facs_sex)),
                #scales = "free"
@@ -530,7 +530,7 @@ p <- list_modify(
     PrepAdultSS() %>%
     group_by(sex, .add = TRUE) %>%
     ungroup(year) %>%
-    CalcDevSS() %>% #ResToCsv("dev/ss/mass-ec-sex")
+    CalcDevSS() %>% 
     .plotfn() +
     facet_wrap(~ sex, labeller = as_labeller(p_scales$facs_sex)) +
     labs(title = "Adult")
@@ -565,8 +565,8 @@ ps <- list_modify(
     PrepAdultSS() %>%
     ungroup(starts_with("trt")) %>% 
     group_by(trt, trt.type, trt.minT, sex, .add = TRUE) %>%
-    CalcDevSS() %>% #ResToCsv("dev/ss/mass-ec-sex-supp")
     #filter(trt != 260) %>%
+    CalcDevSS() %>%
     .plotfn() +
     #geom_point(aes(size = n)) +
     facet_grid(sex ~ year, labeller = labeller(sex = c(p_scales$facs_sex)),
@@ -634,8 +634,8 @@ p$mass_pupsex + theme(legend.position = "none") +
   labs(x = p_scales$xlab_minT) &
   theme(plot.title = element_text(hjust = 0.5),
         plot.tag = element_text(face = "bold"))
+```
 
-#ResToFig("dev-mass")
 
 ```{r fig S2 mass}
 (ps$mass_pupsex +
@@ -652,8 +652,6 @@ p$mass_pupsex + theme(legend.position = "none") +
   plot_layout(axes = "collect", #guides = "collect"
               ) &
   theme(plot.tag = element_text(face = "bold"))
-
-#ResToFig("supp/dev-mass")
 ```
 
 # (3) development time
@@ -683,7 +681,7 @@ p <- list_modify(
     dfs_viz$long %>% 
     PrepAdultSS() %>%
     ungroup(year) %>%
-    CalcDevSS() %>% #ResToCsv("dev/ss/timeto")
+    CalcDevSS() %>% 
     filter(instar == "pupa") %>%
     .plotfn() +
     labs(title = "Hatching to pupation",
@@ -699,7 +697,7 @@ ps <- list_modify(
   ps,
   time_pup = 
     dfs_viz$long %>%
-    CalcDevSS_ad() %>% #ResToCsv("dev/ss/timeto-supp")
+    CalcDevSS_ad() %>%
     filter(instar == "pupa") %>%
     .plotfn() +
     facet_wrap(~ year) +
@@ -836,7 +834,6 @@ p$time_pup+ p$time_ec +
   ylim(c(20, 33))
 ```
 
-#ResToFig("dev-time")
 
 ```{r fig S3 dev time}
 (ps$time_pup +
@@ -852,8 +849,6 @@ p$time_pup+ p$time_ec +
   plot_layout(axes = "collect", #guides = "collect"
               ) &
   theme(plot.tag = element_text(face = "bold"))
-
-#ResToFig("supp/dev-time")
 ```
 
 
@@ -890,8 +885,6 @@ dfs_viz$long %>%
   labs(y = "Lifespan (days)",
        size = "N") +
   scale_size_area(max_size = 6.5) 
-  
-#ResToFig("dev-long_nofridge")
 ```
 
 
@@ -933,8 +926,8 @@ mods <- lm(tt.long ~ pop*trt.minT,
                                                  if.mated == 1,
                                                  if.fridge == 0))
 
-drop1(mods, scope = ~ ., test = "F") %>% write_clip()
 # nothing is sig
+drop1(mods, scope = ~ ., test = "F")
 ```
 
 ```{r table 4 2025 longevity}
@@ -995,14 +988,6 @@ dfs_viz$wide %>%
     ad_f = sum(!is.na(jdate.long) & if.mated == 1 & if.fridge == 0 & sex == "f", na.rm = TRUE),
   )
 
-# per cage
-dfs_stats$eggs %>%
-  group_by(year, trt.minT, trt.mate, cage) %>%
-  summarise(perc.f = sum(n.f),
-            perc.m = sum(n.m),
-            perc.rat = n.f/n.m,
-            perc.coll = sum(n.coll),
-            perc.hatch = sum(n.hatch)) #%>% ResToCsv("tents/n/percage")
 
 # per trt combo
 dfs_stats$eggs %>%
@@ -1015,110 +1000,31 @@ dfs_stats$eggs %>%
             avg.rat = mean(rat),
             avg.ads = mean(tot.ads),
             tot.coll = sum(n.coll),
-            tot.hatch = sum(n.hatch)) #%>% View() #%>% ResToCsv("tents/n/pertrt")
+            tot.hatch = sum(n.hatch))
 ```
 
 # # reproduction
 
 ## eggs collected (S4)
 
-pd <- 0.75
-
-gg <- dfs_viz$eggs_n %>%
-  ggplot(aes(y = n.coll.perf)) +
-  geom_boxplot(position = position_dodge(width = pd),
 ```{r fig S4 eggs collected}
+dfs_viz$eggs_n %>%
+  Plot_Fit() + 
+  aes(y = n.coll.perf) +
+  geom_boxplot(position = position_dodge(width = 0.75),
                outlier.shape = NA) +
-  geom_point(data = dfs_viz$eggs_n,
-             aes(size = n.f),
-             position = position_dodge(width = pd),
+  geom_point(aes(size = n.f),
+             position = position_dodge(width = 0.75),
              alpha = 0.5) +
-  #scale_size(range = c(1.5, 5.5)) +
   scale_size_area(max_size = 6) +
   labs(y = "Total eggs collected per female",
        size = "Total females",
-       ) +
-  facet_wrap(~year) +
-  theme_bw() +
-  theme(legend.position = "top",
-        legend.box = "vertical",
-        legend.margin = margin()) +
-  guides(color = guide_legend(order = 1),
-         size = guide_legend(order = 2))
-
-# x as minT
-gg +
-  aes(x = trt.minT, col = trt.mate,) +
-  #geom_point(aes(group = trt.mate)) +
-  scale_color_manual(values = p_scales$cols_trtsex, labels = p_scales$labs_trtmate) +
-  scale_x_discrete(labels = p_scales$labs_trt) +
-  labs(col = "Heat-treated parent",
-       x = p_scales$xlab_minT)
-#ResToFig("fit-coll-bytrt")
-
-# x as trted sex
-gg + 
-  aes(col = trt.minT, x = trt.mate) +
-  #geom_point(aes(group = trt.minT)) +
-  scale_color_manual(values = p_scales$cols_minT, labels = p_scales$labs_minT) +
-  scale_x_discrete(labels = p_scales$labs_trtmate) +
-  labs(col = p_scales$xlab_minT,
-       x = "Heat-treated parent")
-#ResToFig("fit-coll-bysex")
+       )
 ```
 
 
 ## eggs hatched (S5)
 
-```{r point plot, eval=FALSE}
-.plotfn <- function(x){
-  x %>%
-    Plot_Fit() +
-    geom_point() +
-    geom_line() +
-    geom_errorbar(aes(ymax = avg + se, ymin = avg - se),
-                  width = 0.25, lty = "solid", show.legend = FALSE) +
-    aes(y = avg) +
-    facet_wrap(~ year) 
-}
-
-p <- list_modify(
-  p,
-  fit_coll = dfs_viz$eggs_ss %>%
-    SSToLong() %>%
-    filter(response == "sqrt.coll.perf") %>%
-    .plotfn() +
-    labs(y = "sqrt[eggs collected\nper female]"),
-  
-  fit_hatch = dfs_viz$eggs_ss %>%
-  SSToLong() %>%
-  filter(response == "p.hatch.perc") %>%
-  .plotfn() +
-  labs(y = "proportion eggs hatched\nper enclosure") 
-) 
-
-p$fit_coll
-p$fit_hatch
-
-(p$fit_coll +
-    theme(strip.background.y = element_blank(),
-          strip.text.y = element_blank(),
-          axis.title.x = element_blank()
-          )
-  ) /
-  (p$fit_hatch +
-     theme(strip.background = element_blank(),
-           strip.text = element_blank(),
-           legend.position = "none"
-           )
-   ) +
-  plot_layout(axes = "collect", guides = "collect"
-              ) &
-  theme(legend.position = "top",
-        axis.title.y = element_text(margin = margin(), size = 10))
-#ResToFig("fit-pts")
-
-```
 
 ### stats
 
@@ -1195,52 +1101,19 @@ drop1(update(mods$expt_all, ~ . - trt.minT:mate.ishs), test = "Chisq") # no effe
 ```
 
 
-
-pd <- 0.75
-
-gg <- dfs_viz$eggs_n %>% #mutate(log = log(n.coll)) %>% View()
-  ggplot(aes(y = p.hatch.perc)) +
-  geom_boxplot(position = position_dodge(width = pd),
 ```{r fig S5 eggs hatched}
+dfs_viz$eggs_n %>% 
+  Plot_Fit() +
+  aes(y = p.hatch.perc) +
+  geom_boxplot(position = position_dodge(width = 0.75),
                outlier.shape = NA
                ) +
-  geom_point(data = dfs_viz$eggs_n,
-             aes(size = log(n.coll)),
-             position = position_dodge(width = pd),
+  geom_point(aes(size = log(n.coll)),
+             position = position_dodge(width = 0.75),
              alpha = 0.5) +
   scale_radius(range = c(1, 6)) +
-  #scale_size_area(max_size = 6) +
   labs(y = "Percent eggs hatched",
        size = "ln[total eggs collected]",
-       ) +
-  facet_wrap(~year) +
-  theme_bw() +
-  theme(legend.position = "top",
-        legend.box = "vertical",
-        legend.margin = margin()) +
-  guides(color = guide_legend(order = 1),
-         size = guide_legend(order = 2))
-
-# x as minT
-gg +
-  aes(x = trt.minT, col = trt.mate,) +
-  #geom_point(aes(group = trt.mate)) +
-  scale_color_manual(values = p_scales$cols_trtsex, labels = p_scales$labs_trtmate) +
-  scale_x_discrete(labels = p_scales$labs_trt) +
-  labs(col = "Heat-treated parent",
-       x = p_scales$xlab_minT)
-#ResToFig("fit-hatch-bytrt")
-
-# x as trted sex
-gg + 
-  aes(col = trt.minT, x = trt.mate) +
-  #geom_point(aes(group = trt.minT)) +
-  scale_color_manual(values = p_scales$cols_minT, labels = p_scales$labs_minT) +
-  scale_x_discrete(labels = p_scales$labs_trtmate) +
-  labs(col = p_scales$xlab_minT,
-       x = "Heat-treated parent")
-#ResToFig("fit-hatch-bysex")
-```
 
 ### stats
 ```{r eggs hatched 2023}
@@ -1412,7 +1285,6 @@ ps <- list_modify(
 ps$sup_prop_Tmin
 ps$sup_prop_pop # use this
 
-#ResToFig("supp/prop_sup")
 ```
 
 ## larval dev (S7)
@@ -1493,7 +1365,6 @@ ps$sup_prop_pop / ps$sup_dev +
         #legend.box = "vertical", 
         legend.margin = margin())
 
-#ResToFig("supp/sup-dev")
 ```
 
 ## (S7) larval dev 
@@ -1620,6 +1491,4 @@ ps$dev_GRwander / ps$dev_mortality +
         legend.margin = margin(),
         plot.tag = element_text(face = "bold")
         )
-
-#ResToFig("supp/dev_outcomes.png")
 ```

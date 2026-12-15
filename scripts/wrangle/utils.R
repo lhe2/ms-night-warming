@@ -28,4 +28,4 @@ SSToLong <- function(wide_ss){
 }
 
 
-# see analysis/load-dev.R for DevToLong() (bc stats uses long data)
+## see wrangle/dev.R for DevToLong() which is more specific for development data

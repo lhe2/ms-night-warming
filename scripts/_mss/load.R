@@ -33,92 +33,7 @@ library(here)
 source(here("scripts/wrangle/dev.R"))
 source(here("scripts/wrangle/tents.R"))
 
-source(here("scripts/analysis/utils/filters.R"))
 source(here("scripts/analysis/utils/viz.R"))
-source(here("scripts/analysis/utils/stats.R"))
-
-## legend functions --------------------------------------------------------
-
-# development plots (pop vs trt.type by minT)
-Plot_Dev <- function(df){
-  df %>%
-    ggplot(data = df %>% arrange(desc(trt)), # plot ctrl over NTW if overplotted
-           mapping = aes(x = trt.minT,
-                         shape = pop,
-                         lty = pop,
-                         col = trt.type,
-                         group = interaction(pop, trt.type)
-           )) +
-    labs(lty = "Population", shape = "Population",
-         col = "Maximum larval\ntemperature",
-         x = p_scales$xlab_minT
-    ) +
-    scale_color_manual(values = p_scales$cols_trttype,  
-                       labels = p_scales$labs_trttype) +
-    scale_shape_manual(values = p_scales$shp_pop,
-                       labels = p_scales$labs_pop) +
-    scale_linetype_manual(values = p_scales$lty_pop,
-                          labels = p_scales$labs_pop) +
-    scale_x_discrete(labels = p_scales$labs_minT) +
-    guides(color = guide_legend(override.aes = list(alpha = 1, size = 2),
-                                order = 1),
-           shape = guide_legend(override.aes = list(alpha = 1, size = 2,
-                                                    linetype = c("solid", "255F")),
-                                order = 2),
-           lty = guide_legend(order = 2),
-           size = guide_legend(override.aes = list(alpha = 0.65,
-                                                   linetype = 0),
-                               order = 3)
-           ) +
-    theme_bw() 
-}
-
-# fitness plots (trted sex vs minT)
-Plot_Fit <- function(df){
-  df %>%
-    ggplot(aes(x = trt.minT,
-               lty = trt.mate, 
-               shape = trt.mate,
-               group = trt.mate,
-               col = trt.mate)) +
-    labs(col = "Heat-treated sex", lty = "Heat-treated sex", shape = "Heat-treated sex",
-         x = p_scales$xlab_minT) +
-    scale_shape_manual(values = p_scales$shp_trtsex, labels = p_scales$labs_trtmate) +
-    scale_color_manual(values = p_scales$cols_trtsex, labels = p_scales$labs_trtmate) +
-    scale_linetype_manual(values = p_scales$lty_trtsex, labels = p_scales$labs_trtmate) +
-    scale_x_discrete(labels = c(p_scales$labs_trt)) +
-    guides(shape = guide_legend(override.aes = list(linetype = c("blank", "solid",
-                                                                 "3223", "4224")))) +
-    theme_bw()
-}
-
-## export functions ----------------------------------------------------------
-
-# function to save results (specify dev/ or tents/)
-## dfs-* = from load.R
-## N-* = other results
-## anova/* = stats
-## ss/* = viz
-ResToCsv <- function(res, filename){
-  res <- as.data.frame(res) 
-  # TODO use broom::tidy()...?
-  # res <- tidy(res)
-  today <- format(Sys.time(), "%y%m%d")
-  path <- paste0("out/mss-stats/", filename, "_", today, ".csv")
-  
-  write.csv(res, here::here(path), row.names = TRUE)
-}
-
-# dont pass in/specify a plot object to save: just use
-# default ggsave behaviour (saves most recently generated plot)
-## specify if going to figs/supp/
-ResToFig <- function(filename){
-  #p <- gg
-  fn <- paste0("~/Documents/PHD/_phd/docs/mss-ntw/figs/", filename, ".png")
-  
-  ggsave(filename = here::here(fn), #plot = p, 
-         dpi = "print")
-}
 
 # development data --------------------------------------------------------
 
@@ -171,8 +86,6 @@ dfs_stats <- list(
 ) %>%
   lapply(., \(x) {
     x %>%
-      # FilterOutLabTB() %>%
-      # FilterForNTWTrts() %>%
       filter(!(pop == "lab" & diet == "TB"),
              pop != "col",
              !is.na(is.pup), # drop culled bugs
