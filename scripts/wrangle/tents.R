@@ -9,11 +9,11 @@ source(here("scripts/wrangle/summary.R"))
 # wrangle functions -------------------------------------------------------
 
 #' CalcTentCounts():
-#' for modeling dfs (#s at the cage level) + summary stats for viz (to group by trt later)
+#' for modeling dfs (#s at the enclosure level) + summary stats for viz (to group by trt later)
 
 CalcTentCounts <- function(raw_df){
   raw_df %>%
-    group_by(across(c("year", "cage", starts_with(c("mate", "trt")))), .add = TRUE) %>%
+    group_by(across(c("year", "enc", starts_with(c("mate", "trt")))), .add = TRUE) %>%
     summarise(
       n.f = sum(f.added),
       n.m = sum(m.added),
@@ -24,7 +24,7 @@ CalcTentCounts <- function(raw_df){
       n.hatch = sum(eggs.hatched),
       n.hatch.perf = n.hatch/n.f,
       sqrt.hatch.perf = sqrt(n.hatch.perf),
-      p.hatch.perc = n.hatch/n.coll
+      p.hatch.pere = n.hatch/n.coll
     ) %>%
     ungroup()
 }
@@ -40,7 +40,7 @@ CalcTentSS <- function(grpd_df){
   grpd_df %>%
     summarise(
       # grand totals
-      n.cages.total = n(),
+      n.encs.total = n(),
       n.f.total = sum(n.f),
       n.total.coll = sum(n.coll),
       n.total.hatch = sum(n.hatch),
@@ -61,9 +61,9 @@ CalcTentSS <- function(grpd_df){
       se.hatch = se(n.hatch),
       
       # eggs hatched (props)
-      ## per cage for each trt group (sample mean)
-      avg.p.hatch.perc = mean(p.hatch.perc, na.rm = TRUE), 
-      se.p.hatch.perc = seprop(avg.p.hatch.perc, n.cages.total),
+      ## per enclosure for each trt group (sample mean)
+      avg.p.hatch.pere = mean(p.hatch.pere, na.rm = TRUE), 
+      se.p.hatch.pere = seprop(avg.p.hatch.pere, n.encs.total),
       ## per trt group (population mean)
       avg.p.hatch.pop = n.total.hatch/n.total.coll,
       se.p.hatch.pop = seprop(avg.p.hatch.pop, n.total.coll),

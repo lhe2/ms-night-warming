@@ -109,10 +109,10 @@ dfs_viz <- list_modify(
   dfs_viz,
   eggs_n = dfs_tidy$tents %>% 
     # pre-filter pops
-    filter(trt.pop != "col", # drop colony-only tents
+    filter(mate.pop != "col", # drop colony-only tents
            mate.pop != "field", mate.type != "virgin" # drop field, 2024 stuff, unmated tents
     ) %>% 
-    select(-c(mate.col, trt.pop, mate.pop)) %>%
+    select(-c(mate.col, mate.pop)) %>%
     CalcTentCounts()
 )
 
@@ -128,36 +128,33 @@ dfs_viz <- list_modify(
 dfs_viz[c("eggs_n", "eggs_ss")] <- dfs_viz[c("eggs_n", "eggs_ss")] %>%
   lapply(., \(x){
     x %>%
-    mutate(trt.minT = case_when(mate.trt == 419 ~ 19,
-                                mate.trt == 433 ~ 33,
+    mutate(trt.minT = case_when(trt.mate == 419 ~ 19,
+                                trt.mate == 433 ~ 33,
                                 TRUE ~ 26),
-           across(c("year", "mate.trt", starts_with("trt")), ~ as.factor(.x)),
+           across(c("year", starts_with("trt")), ~ as.factor(.x)),
            mate.type = factor(mate.type, levels = c("within", "between")),
-           trt.mate = factor(trt.mate, levels = c("neither", "both", "f", "m"))
+           mate.trt = factor(mate.trt, levels = c("neither", "both", "f", "m"))
     )
   })
     
-
 
 # stats dfs
 dfs_stats <- list_modify(
   dfs_stats,
   eggs = dfs_tidy$tents %>%
     filter(mate.pop != "field", mate.type != "virgin", # drop 2024 stuff
-           trt.pop != "col", # drop colony-only tents
+           mate.pop != "col", # drop colony-only tents
            year != 2024,
     ) %>% 
-    select(-c(mate.col, mate.pop, 
-              trt.pop # not needed once everything is lab
+    select(-c(mate.col, mate.pop # not needed once everything is lab
     )) %>% 
     CalcTentCounts() %>%
-    mutate(trt.minT = case_when(mate.trt == 419 ~ 19,
-                                mate.trt == 433 ~ 33,
+    mutate(trt.minT = case_when(trt.mate == 419 ~ 19,
+                                trt.mate == 433 ~ 33,
                                 TRUE ~ 26),
            across(c("year", starts_with(c("trt", "mate"))), ~ as.factor(.x)),
            # relevel for stats comparisons
-           mate.ishs = factor(mate.ishs, levels = c("none", "both", "f", "m")),
-           mate.trt = recode_factor(mate.trt, `260` = "26", `419` = "19", `426` = "26", `433` = "33")
+           trt.mate = recode_factor(trt.mate, `260` = "26", `419` = "19", `426` = "26", `433` = "33")
     )
 )
 

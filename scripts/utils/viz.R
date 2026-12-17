@@ -73,7 +73,7 @@ Plot_Dev <- function(df){
 
 Plot_Fit <- function(df){
   df %>%
-    ggplot(aes(x = trt.minT, col = trt.mate)) +
+    ggplot(aes(x = trt.minT, col = mate.trt)) +
     scale_color_manual(values = p_scales$cols_trtsex, 
                        labels = p_scales$labs_trtmate) +
     scale_x_discrete(labels = p_scales$labs_trt) +

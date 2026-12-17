@@ -666,7 +666,7 @@ dfs_viz$wide %>%
 # reproduction summary stats per trt combo
 dfs_stats$eggs %>%
   mutate(rat = n.f/n.m) %>%
-  group_by(year, trt.minT, trt.mate) %>%
+  group_by(year, trt.minT, mate.trt) %>%
   summarise(n = n(),
             tot.f = sum(n.f),
             tot.m = sum(n.m),
@@ -700,7 +700,7 @@ dfs_viz$eggs_n %>%
 ```{r fig S5 eggs hatched}
 dfs_viz$eggs_n %>% 
   Plot_Fit() +
-  aes(y = p.hatch.perc) +
+  aes(y = p.hatch.pere) +
   geom_boxplot(position = position_dodge(width = 0.75),
                outlier.shape = NA
                ) +
