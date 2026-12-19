@@ -5,10 +5,12 @@ title: "main and supplemental analyses"
 # preamble and setup
 
 ```{r pathfinding, message=FALSE}
-here::i_am("scripts/analysis.Rmd")
+here::i_am("analysis.Rmd")
 ```
 
 ## overview
+
+the script is for the generation of the main and supplemental manuscript figures, tables, and statistical analyses.
 
 - notes on the script organisation
   - see chunk headers/outline numbering for fig/table numbers

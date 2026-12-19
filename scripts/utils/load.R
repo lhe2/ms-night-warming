@@ -1,7 +1,7 @@
 # analysis loading
 
 # purpose:
-## for loading libs,  utilities; tidied data, etc collated for viz/stats analysis
+## for loading libs and utilities; tidied data, etc collated for viz/stats analysis
 ## also sets factor levels, etc for plotting/stats
 
 # libs ----------------------------------------------------------
@@ -25,7 +25,7 @@ conflicted::conflicts_prefer(
 library(here)
 
 source(here("scripts/wrangle/dev.R"))
-source(here("scripts/wrangle/tents.R"))
+source(here("scripts/wrangle/repro.R"))
 
 source(here("scripts/utils/viz.R"))
 
@@ -34,12 +34,13 @@ source(here("scripts/utils/viz.R"))
 # load + tidy dfs
 dfs_tidy <- list(
   wide = 
-    read.csv(here("data/dev.csv"), header = TRUE) %>% 
+    read.csv(here("data/development.csv"), header = TRUE) %>% 
     mutate(across(starts_with("date."),  ~ as.Date(.x, format = "%m/%d/%y", perl = TRUE)),
            across(starts_with("date."), ~ as.numeric(.x))) %>%
     rename_with(., ~paste0("j", .), starts_with("date.")) %>%
     select(-jdate.collected) %>%
-    mutate(tt.3rd = jdate.3rd - jdate.hatch,
+    mutate(# times to instar
+           tt.3rd = jdate.3rd - jdate.hatch,
            tt.4th = jdate.4th - jdate.hatch,
            tt.5th = jdate.5th - jdate.hatch,
            tt.6th = jdate.6th - jdate.hatch,
@@ -103,7 +104,7 @@ dfs_stats <- list(
 dfs_tidy <- list_modify(
   dfs_tidy,
   tents = 
-    read.csv(here("data/tents.csv"), header = TRUE) %>%
+    read.csv(here("data/reproduction.csv"), header = TRUE) %>%
     mutate(date = as.Date(date, format = "%m/%d/%y", perl = TRUE),
            date = as.numeric(date)) %>%
     rename(jdate = date)
