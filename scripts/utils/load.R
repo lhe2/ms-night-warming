@@ -49,7 +49,12 @@ dfs_tidy <- list(
            tt.pupa = case_when(!is.na(jdate.pupa) ~ jdate.pupa - jdate.hatch,
                                !is.na(jdate.LPI) ~ jdate.LPI - jdate.hatch),
            tt.eclose = jdate.eclose - jdate.pupa,
-           tt.long = jdate.long - jdate.eclose
+           tt.long = jdate.long - jdate.eclose,
+           # so survival things add properly
+           across(starts_with(c("is.", "if.")), 
+                  ~ case_when(.x == "N" ~ 0,
+                              .x == "Y" ~ 1,
+                              .x == "L" ~ 2))
     )
 )
 
