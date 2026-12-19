@@ -724,7 +724,11 @@ dfs_viz$wide %>%
     PrepSurvProps() %>%
     ungroup(year) %>%
     CalcSurvProps() %>%
-    select(-c("diet", "trt"))
+    select(-c("diet", "trt")) %>%
+  mutate(total.surv = prop.pup * prop.ec,
+         se.surv = # product sem
+           sqrt((prop.pup^2 * se.ec^2) + (prop.ec^2 * se.pup^2) + (se.pup^2 * se.ec^2)
+                ))
 
 # dev time
 dfs_viz$long %>% 
@@ -732,7 +736,17 @@ dfs_viz$long %>%
     ungroup(year) %>%
     CalcDevSS() %>% 
     filter(instar %in% c("eclose", "pupa")) %>%
-  select(c("pop", "trt.maxT", "trt.minT", "n", "avg.tt", "se.tt"))
+  select(c("pop", "trt.maxT", "trt.minT", "instar", "n", "avg.tt", "se.tt")) %>%
+  pivot_wider(names_from = instar,
+              values_from = c("n", "avg.tt", "se.tt"),
+              names_glue = "{sub('.tt', '', .value)}.{instar}"
+              ) %>%
+  mutate(total.dev = avg.pupa + avg.eclose,
+         se.dev = # pooled sem
+           sqrt(
+             (n.pupa * se.pupa * (n.pupa - 1) + n.eclose * se.eclose * (n.eclose - 1)) / 
+             (n.pupa + n.eclose - 2)/(n.pupa + n.eclose)
+           ))
 ```
 
 ## prop supernumerary (S6)
